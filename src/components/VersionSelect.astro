@@ -1,0 +1,89 @@
+---
+// Selecteur de version de HAI-OS (voir VERSIONS dans src/sections.mjs).
+//
+// Sur une page qui existe dans les deux versions, changer de version ouvre la
+// page correspondante. Sur une page commune, on reste sur place : seul le menu
+// change. Le choix est garde dans le navigateur (localStorage).
+import { getCollection } from 'astro:content';
+import Select from '@astrojs/starlight/components/Select.astro';
+import { VERSIONS, PORTAIL } from '../sections.mjs';
+
+const { id, locale } = Astro.locals.starlightRoute;
+const prefixe = locale ? `${locale}/` : '';
+const slug = prefixe && id.startsWith(prefixe) ? id.slice(prefixe.length) : id;
+const A = `${VERSIONS.archive.dossier}/`;
+
+// Le portail myHexa ne depend pas de la version de HAI-OS.
+const masque = slug === PORTAIL.dossier || slug.startsWith(`${PORTAIL.dossier}/`) || slug === '404';
+
+// Les pages francaises font foi : une page non traduite existe quand meme en
+// anglais (Starlight affiche la version francaise).
+const docs = (await getCollection('docs')).filter((e) => !e.id.startsWith('en/'));
+const existe = new Set(docs.map((e) => e.id));
+const premiere = (dossier: string) =>
+  docs
+    .filter((e) => e.id.startsWith(`${dossier}/`) && e.id.split('/').length === dossier.split('/').length + 1)
+    .sort((a, b) => (a.data.sidebar.order ?? 999) - (b.data.sidebar.order ?? 999))[0]?.id;
+const url = (s: string | undefined) => (s ? `/${prefixe}${s}/` : '');
+
+const archivee = slug.startsWith(A);
+const section = VERSIONS.sections.find((s: string) => slug.startsWith(`${s}/`) || slug.startsWith(`${A}${s}/`));
+
+// Page de destination pour chaque version ('' = rester sur la page).
+let versCourante = '';
+let versArchive = '';
+if (archivee && section) {
+  const cible = slug.slice(A.length);
+  versCourante = url(existe.has(cible) ? cible : premiere(section));
+} else if (section) {
+  const cible = A + slug;
+  versArchive = url(existe.has(cible) ? cible : premiere(A + section));
+}
+
+const fr = !locale;
+const options = [
+  { label: VERSIONS.courante.label, value: VERSIONS.courante.cle, url: versCourante },
+  { label: VERSIONS.archive.label, value: VERSIONS.archive.cle, url: versArchive },
+];
+const actuelle = archivee ? VERSIONS.archive.cle : VERSIONS.courante.cle;
+---
+
+{
+  !masque && (
+    <hai-version-select data-urls={JSON.stringify(Object.fromEntries(options.map((o) => [o.value, o.url])))}>
+      <Select
+        icon="seti:clock"
+        label={fr ? 'Version de HAI-OS' : 'HAI-OS version'}
+        options={options.map(({ label, value }) => ({ label, value, selected: value === actuelle }))}
+        width="6.75em"
+      />
+    </hai-version-select>
+  )
+}
+
+<script>
+  class HaiVersionSelect extends HTMLElement {
+    connectedCallback() {
+      const select = this.querySelector('select');
+      if (!select) return;
+      const urls: Record<string, string> = JSON.parse(this.dataset.urls ?? '{}');
+      const synchroniser = () => {
+        const v = document.documentElement.dataset.haiVersion;
+        if (v && select.value !== v) select.value = v;
+      };
+      synchroniser();
+      // Retour arriere : le navigateur peut restaurer une ancienne selection.
+      window.addEventListener('pageshow', synchroniser);
+      select.addEventListener('change', () => {
+        const v = select.value;
+        try {
+          localStorage.setItem('hai-os-version', v);
+        } catch {}
+        document.documentElement.dataset.haiVersion = v;
+        document.querySelectorAll<HTMLSelectElement>('hai-version-select select').forEach((s) => (s.value = v));
+        if (urls[v]) location.href = urls[v];
+      });
+    }
+  }
+  customElements.define('hai-version-select', HaiVersionSelect);
+</script>

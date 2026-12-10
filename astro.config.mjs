@@ -3,11 +3,12 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
-import { SECTIONS, NOTES_DE_VERSION, TITRE, PORTAIL } from './src/sections.mjs';
+import { SECTIONS, NOTES_DE_VERSION, TITRE, PORTAIL, VERSIONS } from './src/sections.mjs';
 
 // Domaine de publication. A changer si la doc part sur un sous-chemin
 // (voir README, section « Publication »).
 const SITE = 'https://docs.hexa-ai.fr';
+
 
 // Garde-fou anti-indexation, leve a la mise en ligne publique.
 //
@@ -23,7 +24,23 @@ const NOINDEX = false;
 // Visuel d'apercu quand un lien est partage (LinkedIn, Teams, mail...) :
 // public/og-doc.jpg, 1200 x 627, en JPG (LinkedIn affiche mal le WebP).
 /** @type {NonNullable<import('@astrojs/starlight/types').StarlightUserConfig['head']>} */
+// Version de HAI-OS affichee, posee sur <html data-hai-version> avant le rendu
+// pour que le menu ne clignote pas. Une page archivee impose l'ancienne
+// version, une page versionnee de la racine impose la courante ; une page
+// commune reprend le dernier choix du lecteur (courante par defaut).
+const echapper = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const VERSION_SCRIPT = `(function () {
+  var p = location.pathname.replace(/^\\/en(?=\\/)/, ''), v, k = 'hai-os-version';
+  if (/^\\/${echapper(VERSIONS.archive.dossier)}\\//.test(p)) v = '${VERSIONS.archive.cle}';
+  else if (/^\\/(${VERSIONS.sections.map(echapper).join('|')})\\//.test(p)) v = '${VERSIONS.courante.cle}';
+  else { try { v = localStorage.getItem(k); } catch (e) {} }
+  if (v !== '${VERSIONS.archive.cle}') v = '${VERSIONS.courante.cle}';
+  document.documentElement.dataset.haiVersion = v;
+  try { localStorage.setItem(k, v); } catch (e) {}
+})();`;
+
 const HEAD = [
+  { tag: 'script', content: VERSION_SCRIPT },
   ...(NOINDEX ? [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' } }] : []),
   { tag: 'meta', attrs: { property: 'og:image', content: `${SITE}/og-doc.jpg` } },
   { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
@@ -81,12 +98,18 @@ export default defineConfig({
               link: '/',
               icon: 'laptop',
               items: [
-                ...SECTIONS.map(({ dossier, fr, en }) => ({
-                label: fr,
-                translations: { en },
-                collapsed: false,
-                items: [{ autogenerate: { directory: dossier } }],
-              })),
+                // Une section versionnee a deux groupes du meme nom : la
+                // version courante et l'archive. Le menu n'en montre qu'un,
+                // selon la version choisie (voir HEAD et src/styles/hexa.css).
+                ...SECTIONS.flatMap(({ dossier, fr, en }) => [
+                  dossier,
+                  ...(VERSIONS.sections.includes(dossier) ? [`${VERSIONS.archive.dossier}/${dossier}`] : []),
+                ].map((directory) => ({
+                  label: fr,
+                  translations: { en },
+                  collapsed: false,
+                  items: [{ autogenerate: { directory } }],
+                }))),
                 {
                   label: NOTES_DE_VERSION.fr,
                   translations: { en: NOTES_DE_VERSION.en },
@@ -112,6 +135,15 @@ export default defineConfig({
           { exclude: ['/404', '/en/404'] },
         ),
       ],
+
+      // Selecteur de version de HAI-OS, place juste avant celui du theme.
+      components: {
+        ThemeSelect: './src/components/ThemeSelect.astro',
+      },
+
+      // Retire du menu et des liens precedent / suivant ce qui appartient a
+      // l'autre version de HAI-OS.
+      routeMiddleware: './src/version-middleware.ts',
 
       lastUpdated: true,
       pagination: true,

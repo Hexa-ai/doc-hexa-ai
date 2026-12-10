@@ -49,3 +49,21 @@ export const PORTAIL = {
     { dossier: 'portal/administration', fr: 'Administration', en: 'Administration' },
   ],
 };
+
+// Versions de HAI-OS — source unique.
+//
+// La racine du site decrit la version courante. L'ancienne documentation des
+// sections listees dans `sections` est gardee sous src/content/docs/<archive>/
+// (et en/<archive>/ pour l'anglais), avec les memes noms de fichier. Un
+// selecteur en haut de page passe d'une version a l'autre
+// (src/components/VersionSelect.astro) ; les pages hors de ces sections sont
+// communes aux deux versions et ne sont ecrites qu'une fois.
+//
+// Quand une autre section change avec le nouveau moteur : copier ses pages
+// actuelles sous <archive>/ (et en/<archive>/) avant de les reecrire, puis
+// ajouter son dossier a `sections`.
+export const VERSIONS = {
+  courante: { cle: 'courante', label: '≥ 1.3.14' },
+  archive: { cle: '1.3.13', dossier: '1-3-13', label: '≤ 1.3.13' },
+  sections: ['acquisition'],
+};

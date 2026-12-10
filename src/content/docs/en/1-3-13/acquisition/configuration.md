@@ -3,6 +3,8 @@ title: "Configuring acquisition"
 description: "Configure the acquisition and historisation of variables: prerequisites, input settings, saving and reading the logs."
 sidebar:
   order: 3
+banner:
+  content: 'This page describes HAI-OS 1.3.13 and earlier. For HAI-OS 1.3.14 and later, see the <a href="/en/acquisition/configuration/">current version of this page</a>.'
 ---
 
 Welcome to this guide to the **DataPlug**, your HAI-P200-4G controller's data acquisition feature. This tutorial shows you how to use our graphical configurator to collect, structure and publish data from your industrial equipment in a few clicks, over **OPC-UA, Modbus TCP, Modbus RTU, S7-Com, BACnet/IP, NMEA 0183, or published by your own Node-RED flows.** By the end of this guide, your data will be available on the internal MQTT broker, ready to be used by the Data-Explorer, by Node-RED or by your own applications.
@@ -20,7 +22,7 @@ Welcome to this guide to the **DataPlug**, your HAI-P200-4G controller's data ac
 
 #### Modbus TCP
 
-![](../../acquisition/configuration-1.png)
+![](../../../1-3-13/acquisition/configuration-legacy-1.png)
 
 For Modbus, you can name the device using this protocol (Input Name), type in its URL together with its port (Controller URL), and select the slave identifier (Slave ID), its timeout and the data collection interval (Interval).
 
@@ -55,7 +57,7 @@ You can also name those fields and choose their contextualisation settings (cate
 
 #### OPC-UA
 
-![](../../acquisition/configuration-2.png)
+![](../../../1-3-13/acquisition/configuration-legacy-2.png)
 
 For OPC-UA, you can choose the input's name (Input Name) as well as its URL with its port (Endpoint URL), in the opc.tcp://IP\_ADDRESS:PORT\_NUMBER format.
 
@@ -103,7 +105,7 @@ Rather than typing the Namespace / Identifier Type / Identifier triplet in by ha
 
 Tick the variables you want — only Variables with a usable type (BOOL, INT, FLOAT, STRING) can be ticked — then confirm. Each imported variable arrives with its full BrowseName path as its name (Plant/Line1/Temperature, for example), along with its description and its type as read from the server.
 
-![The Browse OPC-UA Server window: the tree of server opc.tcp://192.168.1.15:4840, a checkbox in front of each node, variables with an unsupported type greyed out, Cancel and Add selection buttons](../../acquisition/browse-opcua.png)
+![The Browse OPC-UA Server window: the tree of server opc.tcp://192.168.1.15:4840, a checkbox in front of each node, variables with an unsupported type greyed out, Cancel and Add selection buttons](../../../1-3-13/acquisition/browse-opcua.png)
 
 ##### Certificates
 
@@ -120,7 +122,7 @@ If you do not know your variables' addressing by heart, we strongly recommend us
 [Download UaExpert](https://www.unified-automation.com/downloads/opc-ua-clients.html)
 :::
 
-![](../../acquisition/configuration-3.png)
+![](../../../1-3-13/acquisition/configuration-legacy-3.png)
 
 Using that tool, we can see that the fields have to be written this way in the Data-Plug:
 
@@ -128,7 +130,7 @@ Using that tool, we can see that the fields have to be written this way in the D
 - Identifier Type: s (String)
 - Identifier: |var|CODESYS Control for Raspberry Pi 64 SL.Application.Sensors.rPvNiveauCuve
 
-![](../../acquisition/configuration-4.png)
+![](../../../1-3-13/acquisition/configuration-legacy-4.png)
 
 You can also set each variable's display name, category, unit and description.
 
@@ -136,7 +138,7 @@ You can also set each variable's display name, category, unit and description.
 
 #### S7
 
-![](../../acquisition/configuration-5.png)
+![](../../../1-3-13/acquisition/configuration-legacy-5.png)
 
 For the S7 protocol, you can enter the server's IP address and its port (Server Address), along with its rack and its slot. You can also enter the type of communication (Connection Type) to establish with the PLC. The options are:
 
@@ -163,9 +165,9 @@ When you add a variable, you can set its name (Field Name), its category, its un
 
 The case of a variable addressed as %M:
 
-![](../../acquisition/configuration-6.png)
+![](../../../1-3-13/acquisition/configuration-legacy-6.png)
 
-![](../../acquisition/configuration-7.png)
+![](../../../1-3-13/acquisition/configuration-legacy-7.png)
 
 #### BACnet
 
@@ -175,7 +177,7 @@ The **BACnet/IP** protocol collects data from your building management equipment
 Unlike the other protocols, BACnet/IP is not handled by Telegraf but by a dedicated collector built into HAI-OS. That changes nothing for you, but it explains why its variables do not appear in the TOML in Editor mode.
 :::
 
-![](../../acquisition/configuration-8.png)
+![](../../../1-3-13/acquisition/configuration-legacy-8.png)
 
 ##### Declaring a device
 
@@ -198,7 +200,7 @@ Rather than typing the address and the identifier in by hand, click **Discover d
 
 Click **Search**: the devices found are shown as a list. Click one of them and its address, its identifier and its name are copied into the card.
 
-![](../../acquisition/configuration-9.png)
+![](../../../1-3-13/acquisition/configuration-legacy-9.png)
 
 ###### Adding variables (Browse objects)
 
@@ -213,13 +215,13 @@ You can also click **Add Variable** to enter a variable by hand:
 
 The value type is deduced automatically from the object type: _analog_ objects give a decimal number, _binary_ ones a boolean, _multiState_ ones an integer.
 
-![](../../acquisition/configuration-10.png)
+![](../../../1-3-13/acquisition/configuration-legacy-10.png)
 
 ###### Per-device diagnostics
 
 The chart icon at the top of the card opens the **BACnet/IP Diagnostics** window, updated every 2 seconds: connection state, collector state, date and duration of the last poll, number of errors, polling interval, and a row-by-row table giving each variable's last value, its age and its last error. The detailed logs are in /var/log/hai-os/hai\_bacnet\_service.log.
 
-![](../../acquisition/configuration-11.png)
+![](../../../1-3-13/acquisition/configuration-legacy-11.png)
 
 ###### BACnet/SC (beta)
 
@@ -233,7 +235,7 @@ The NMEA 0183 protocol collects the sentences emitted by marine navigation and m
 Like BACnet, it is handled by a reader built into HAI-OS rather than by Telegraf: its variables therefore do not appear in the TOML in Editor mode.
 :::
 
-![](../../acquisition/configuration-12.png)
+![](../../../1-3-13/acquisition/configuration-legacy-12.png)
 
 ##### Declaring a source
 
@@ -254,7 +256,7 @@ A status badge at the top of the card continuously shows the situation: Stopped,
 
 The **Listen** button listens to the source for a few seconds and shows the sentences received, decoded field by field. Each recognised field can be added as a variable in one click, with its unit when the sentence carries one. Fields the decoder cannot name stay available under "Raw positional fields", read by their position in the sentence — beware, that position can vary from one manufacturer to another.
 
-![](../../acquisition/configuration-13.png)
+![](../../../1-3-13/acquisition/configuration-legacy-13.png)
 
 You can also click **Add Variable** and enter:
 
@@ -301,7 +303,7 @@ Any topic matching data/all/# is accepted. Telegraf plays no part in this chain.
 
 To set up a connection using the Modbus RTU protocol, you first have to go to the configuration page dedicated to that protocol in your controller's interface. That page lets you define your equipment's serial communication parameters (serial port, transmission speed or _baud rate_, parity, data bits and so on).
 
-![](../../acquisition/configuration-14.png)
+![](../../../1-3-13/acquisition/configuration-legacy-14.png)
 
 Once the serial link is established on that dedicated page, adding your device and collecting its data works exactly as for **Modbus TCP**. You just add it in the graphical configurator as an ordinary Modbus input.
 
@@ -343,11 +345,11 @@ When you create a variable (whether in Modbus, OPC-UA, S7, BACnet, NMEA 0183 or 
 
 To mark a variable as a favourite, click the star on the left. Favourite variables are transmitted both on the data/all topic and on the data/favorites topic. Favourite variables can also be found in the hai\_vars table of your SQLite database.
 
-- - ![](../../acquisition/configuration-15.png)
+- - ![](../../../1-3-13/acquisition/configuration-legacy-15.png)
 
 When you declare a variable as an alarm, an extra field appears, letting you choose the alarm's type. By default it is an info, but you can also set it to warning or error. You can also create your own categories by typing their name and pressing the Enter key.
 
-- - ![](../../acquisition/configuration-16.png)
+- - ![](../../../1-3-13/acquisition/configuration-legacy-16.png)
 
 #### Additional settings
 
@@ -355,7 +357,7 @@ Depending on the category chosen, three extra settings can appear on the variabl
 
 **Compute RCA** _(Alarm category variables)_
 
-![](../../acquisition/configuration-17.png)
+![](../../../1-3-13/acquisition/configuration-legacy-17.png)
 
 This switch, on by default, determines whether root cause analysis (RCA) is computed for that alarm. When it is off:
 
@@ -366,7 +368,7 @@ The alarm is of course still detected, historised and notified: only the analysi
 
 **Batch** _(batch identifier)_
 
-![](../../acquisition/configuration-18.png)
+![](../../../1-3-13/acquisition/configuration-legacy-18.png)
 
 This box designates the variable that carries the batch identifier (a manufacturing number, a works order number, or simply a "production running" boolean). It is from its value changes that the Batches page rebuilds your batches:
 
@@ -377,7 +379,7 @@ The box is only offered on boolean, integer or text variables — a decimal valu
 
 **Map in reports** _(Position category variables marked as favourites)_
 
-![](../../acquisition/configuration-19.png)
+![](../../../1-3-13/acquisition/configuration-legacy-19.png)
 
 Adds the variable's GPS track to the PDF and e-mail reports. The switch only appears if the variable is both in the Position category and marked as a favourite (⭐), since the reports only cover favourites. The map background is downloaded when the report is generated: with no Internet access, the track is still drawn, on a neutral background.
 
@@ -387,11 +389,11 @@ To save you time when configuring many variables (Modbus, OPC-UA, S7, BACnet, NM
 
 1.  Configure one or two variables as an example through the interface.
 2.  Click the **Export CSV** button (at the top of the _Config_ tab).
-3.  ![](../../acquisition/configuration-20.png)
+3.  ![](../../../1-3-13/acquisition/configuration-legacy-20.png)
 4.  Open the downloaded file in Excel or a spreadsheet, copy and paste your rows and edit your variables quickly.
-5.  ![](../../acquisition/configuration-21.png)
+5.  ![](../../../1-3-13/acquisition/configuration-legacy-21.png)
 6.  Click **Import CSV** to load your whole configuration in a flash.
-7.  ![](../../acquisition/configuration-22.png)
+7.  ![](../../../1-3-13/acquisition/configuration-legacy-22.png)
 
 ### Exporting historised data (Data Export tab)
 
@@ -415,7 +417,7 @@ If no data exists over the requested period, a message tells you so and no file 
 
 Open the Data-Plug page. The agent's settings page is shown directly:
 
-![](../../acquisition/configuration-23.png)
+![](../../../1-3-13/acquisition/configuration-legacy-23.png)
 
 Here are the 5 key parameters that drive the agent's behaviour:
 
@@ -440,13 +442,13 @@ At the top of the Data-Plug page, the **Data-plug Diagnostics** banner permanent
 An important point: the most recent data is in the memory buffer first, and is only written to the database at each _commit_. If you are looking for a measurement from the last minute and it is not there yet, look at the time left before the next commit.
 :::
 
-![](../../acquisition/configuration-24.png)
+![](../../../1-3-13/acquisition/configuration-legacy-24.png)
 
 * * *
 
 ## Saving and restarting
 
-![](../../acquisition/configuration-25.png)
+![](../../../1-3-13/acquisition/configuration-legacy-25.png)
 
 To save, click Save And Restart. This automatically restarts the Data-Plug. You can also switch it on and off by clicking Data-Plug Service (On/Off), or switch historisation on and off by clicking Historization (On/Off) (more details are available in 🔝 Store & Forward configuration).
 
@@ -456,6 +458,6 @@ Remember to save when you change page or view (between the form and the editor m
 
 ## Logs
 
-![](../../acquisition/configuration-26.png)
+![](../../../1-3-13/acquisition/configuration-legacy-26.png)
 
 A tab on the Data-Plug page lets you view Telegraf's logs. You can choose the number of lines to display and refresh the page easily.

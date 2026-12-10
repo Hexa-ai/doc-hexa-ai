@@ -1,72 +1,134 @@
 ---
 title: "Data-Plug"
-description: "Le Data-Plug, moteur d'acquisition de HAI-OS : lecture multi-protocoles, unification par MQTT interne et remontée vers le cloud."
+description: "Comprendre le Data-Plug du HAI-P200-4G : lecture des équipements, calculs et logique, historique local et envoi des données vers vos systèmes."
 sidebar:
   order: 1
 ---
 
-![](./data-plug-1.webp)
+Le Data-Plug est le moteur d'acquisition du HAI-P200-4G. Il lit les valeurs de vos automates et appareils de terrain, les met à l'échelle, exécute vos calculs et vos programmes, enregistre l'historique sur le boîtier et transmet les données à myHexa et à vos propres systèmes. Cette page présente son fonctionnement et son vocabulaire avant de passer à la configuration.
 
-## Qu'est-ce que le Data-Plug ?
+## Prérequis
 
-Le Data-Plug est le moteur d'acquisition et de gestion de données intégré à votre contrôleur HAI-P200-4G (sous HAI-OS).
+- Un HAI-P200-4G avec HAI-OS.
 
-Il agit comme un hub universel entre vos équipements industriels (OT) et vos applications informatiques ou cloud (IT). Son rôle est de collecter les données brutes, de les standardiser, de les historiser et de les mettre à disposition de l'ensemble de l'écosystème.
+## Le parcours d'une donnée
 
-## Les 3 Fonctions Clés
+Chaque valeur suit le même chemin dans le boîtier :
 
-### 1. Acquisition Multi-Protocoles
+1. **Lecture** : le Data-Plug interroge vos équipements (automates, compteurs, centrales, GPS) selon le protocole de chacun.
+2. **Traitement** : la valeur brute est mise à l'échelle, puis vos équations et vos programmes peuvent l'utiliser pour calculer de nouvelles variables ou piloter des sorties.
+3. **Historique** : selon le réglage de chaque variable, la valeur est enregistrée sur le boîtier.
+4. **Diffusion** : la valeur est envoyée vers myHexa, vers vos serveurs MQTT ou mise à disposition de vos superviseurs.
 
-Le Data-Plug interroge simultanément plusieurs types d'équipements grâce à ses connecteurs natifs. Il supporte :
+Le schéma suivant résume ce parcours.
 
-- **Modbus TCP** (automates, variateurs, compteurs…), et le **Modbus RTU** série via la passerelle intégrée du contrôleur
-- **OPC-UA** (communication sécurisée et structurée, avec navigateur de serveur intégré)
-- **Siemens S7** (communication native avec automates Siemens)
-- **BACnet/IP** (équipements de gestion technique du bâtiment — beta)
-- **NMEA 0183** (beta) : lecture de trames marines sur le réseau, en client TCP, serveur TCP ou UDP. Un mode écoute affiche le flux entrant et transforme n'importe quel champ reçu en variable en un clic. Un équipement série se raccorde via un convertisseur série ↔ Ethernet externe.
-- **Internal MQTT (Node-RED)** : déclarez des variables alimentées par vos propres flux Node-RED, scripts ou supervisions tierces, et faites-les bénéficier de toute la chaîne du Data-Plug
+<figure class="wide">
 
-Les connecteurs Modbus, OPC-UA et S7 s'appuient sur l'agent performant Telegraf. BACnet/IP et NMEA 0183 disposent chacun de leur propre collecteur intégré, et Internal MQTT reçoit directement les données publiées sur le broker.
+![Schéma du Data-Plug : équipements de terrain à gauche, moteur avec mise à l'échelle, calculs et logique au centre, historique local, puis sorties myHexa, MQTT JSON, Sparkplug B, serveurs Modbus TCP et OPC UA à droite](./data-plug-1.png)
 
-**Position sur une carte** : une variable NMEA peut être déclarée comme une position — un seul canal portant le point GPS d'une trame. Le Data-Explorer affiche alors la trace sur une carte au lieu d'une courbe, sur la période sélectionnée et en direct.
+</figure>
 
-### 2. Unification via MQTT (Le Broker Interne)
+## Équipements et variables
 
-Une fois les données collectées, le Data-Plug les convertit et les publie sur le Broker MQTT interne du contrôleur.
+Le Data-Plug s'organise en deux niveaux :
 
-Cela signifie que peu importe la source (S7, Modbus, OPC-UA, BACnet ou NMEA), la donnée de sortie est toujours au même format standardisé.
+- Un **équipement** est un appareil lu par le boîtier : un automate, un compteur, une centrale BACnet. Il porte les réglages de connexion (adresse, port, cadence de lecture).
+- Une **variable** est une valeur lue sur cet équipement, ou calculée par le boîtier. Chaque variable a un nom, une unité, une catégorie et un réglage d'historique.
 
-Cette architecture rend les données immédiatement consommables par :
+Une variable est désignée par le nom de son équipement suivi de son propre nom, séparés par un point : `Chaudiere.Temp_Depart`. Deux équipements peuvent ainsi avoir une variable du même nom sans confusion.
 
-- **Le Data-Explorer** (courbes, comparaisons de périodes, cartes) et les **Rapports et Notifications d'alarmes**, nativement.
-- **Node-RED** (pour créer des logiques et des flux de données).
-- **Grafana** (pour la visualisation locale, après avoir configuré votre propre source de données).
-- **Vos propres applications** (client MQTT).
+Une variable peut aussi exister sans équipement de terrain : une **variable mémoire** (**New memory variable**) contient une valeur écrite par vos calculs, vos programmes ou un opérateur.
 
-### 3. Remontée vers le Cloud
+### Catégories de variables
 
-Au-delà de l'usage local, le Data-Plug embarque une passerelle cloud (_Cloud Gateway_) qui pousse les données vers une plateforme distante en MQTT, au choix dans deux formats :
+La catégorie indique la nature de la valeur. Elle détermine son affichage et son traitement.
 
-- **MQTT (Scorp-IO JSON Format)**
-- **MQTT (Reflex-report JSON Format)** — un message par variable, sur son propre topic, avec QoS configurable
+| Catégorie | Usage |
+|---|---|
+| **Measure** | Valeur analogique suivie dans le temps : température, débit, puissance. |
+| **State** | Marche/arrêt ou mode de fonctionnement : en marche, ouvert, auto/manu. |
+| **Alarm** | Déclenche une alerte dans myHexa quand elle devient active. Niveau info, warning ou error. |
+| **Counter** | Totalisateur qui ne fait que croître : énergie, volume, heures de fonctionnement. |
 
-C'est cette sortie que le Store & Forward alimente et protège en cas de coupure réseau.
+## Protocoles d'entrée
 
-### 4. Services Système & SMS
+Le Data-Plug lit les protocoles suivants :
 
-Le Data-Plug sert aussi d'interface de pilotage pour le contrôleur via MQTT :
+| Protocole | Usage |
+|---|---|
+| Modbus TCP / RTU | Modbus sur Ethernet ou sur liaison série (ports RS232 et RS485 du boîtier). |
+| Siemens S7 | Automates S7-300, S7-400, S7-1200 et S7-1500 en ISO-on-TCP. |
+| OPC UA | Client OPC UA, en interrogation cyclique ou en abonnement. |
+| BACnet | BACnet/IP sur le réseau local, ou BACnet/SC via un hub sécurisé (TLS). |
+| NMEA 0183 | Flux GPS ou instruments marins : liaison série, UDP ou client TCP. |
 
-- **Gestion SMS** : envoi et réception de SMS via des topics MQTT (permettant à Node-RED d'envoyer des alertes facilement). Les SMS reçus servent également à l'acquittement des alarmes, en répondant « OK » à l'alerte.
-- **Contrôle Système** : possibilité de redémarrer (Reboot) ou d'éteindre (Shutdown) le contrôleur via une simple commande MQTT.
-- **Historisation** : l'enregistrement des données peut être démarré et arrêté par commande MQTT, en plus de l'interrupteur de l'interface.
+<!-- À VÉRIFIER : BACnet et NMEA 0183 sont-ils encore en bêta pour le client ? -->
 
-## Pourquoi utiliser le Data-Plug ?
+Le détail de chaque protocole est sur la page [Protocoles supportés](/acquisition/protocols/).
 
-**Centralisation** : une seule interface pour gérer toutes vos sources de données.
+## Calculs et logique
 
-**Double Rôle de la Base de Données (SQLite)** :
+Le Data-Plug ne se contente pas de lire des valeurs. Vous pouvez :
 
-- **Historian Local** : elle stocke les données pour permettre une consultation immédiate de l'historique sur site, depuis le Data-Explorer, sans avoir besoin d'internet.
-- **Store & Forward** : elle agit comme une mémoire tampon sécurisée. En cas de coupure réseau vers le Cloud, elle conserve les données et les retransmet automatiquement une fois la connexion rétablie.
+- créer des **variables calculées** à partir d'une équation (somme de débits, conversion, condition) ;
+- écrire des **programmes** en Ladder ou en Structured Text (ST), exécutés cycliquement par le boîtier ;
+- **piloter une variable écrivable** à partir d'une équation, par exemple une consigne envoyée à un automate ;
+- **écrire** ou **forcer** une valeur à la main pour un essai ou une mise en service.
 
-**Interopérabilité & Outils natifs** : il casse les silos entre l'atelier (automates, capteurs, GTB) et l'informatique (Node-RED, Cloud). De plus, (à partir de la version 1.3.0), il alimente de façon native les outils intégrés à HAI-OS : le Data-Explorer (pour visualiser vos courbes historiques et vos positions) et le système de Rapports et Notifications d'alarmes.
+Ces fonctions sont décrites dans [Équations et logique](/acquisition/logic/).
+
+## Historique local
+
+Chaque variable possède un réglage **History** qui décide à la fois de ce que le boîtier enregistre et de ce qui part vers myHexa :
+
+- **Off** : rien n'est enregistré ;
+- **On change** : une valeur est enregistrée quand elle varie de plus d'un seuil, au plus une fois par période minimale ;
+- **Periodic** : une valeur par période (dernière valeur, moyenne, minimum ou maximum) ;
+- **On event** : une valeur à chaque front montant d'une condition (passage de faux à vrai).
+
+L'historique est stocké sur le boîtier : il reste consultable dans le [Data-Explorer](/monitoring/data-explorer/) sans connexion Internet. Les valeurs détaillées sont conservées 30 jours par défaut.
+
+Les valeurs en direct, les alarmes et la logique utilisent toujours la valeur lue, quel que soit le réglage d'historique.
+
+Le réglage complet est décrit dans [Historisation des données](/acquisition/history/).
+
+:::note
+Le nombre de variables envoyées au portail myHexa est limité par le portail. Le compteur **Portal: n / max** du configurateur indique où vous en êtes ; au-delà, le boîtier refuse d'appliquer la configuration.
+:::
+
+## Sorties des données
+
+Les valeurs du Data-Plug peuvent être transmises vers plusieurs destinations, en même temps :
+
+| Destination | Principe | Page |
+|---|---|---|
+| myHexa | Valeurs en direct quand quelqu'un consulte le portail, historique des variables cochées **Send history to myHexa**. | [Portail myHexa](/portal/) |
+| MQTT JSON | Publication en JSON lisible vers votre serveur MQTT. | [MQTT JSON](/integration/mqtt-json/) |
+| Sparkplug B | Publication au format Sparkplug B, par exemple vers Ignition. | [Sparkplug B](/integration/sparkplug-b/) |
+| Serveur Modbus TCP | Le boîtier expose ses variables comme des registres Modbus à vos superviseurs et automates. | [Serveurs Modbus TCP et OPC UA](/acquisition/servers/) |
+| Serveur OPC UA | Le boîtier expose ses variables dans un espace d'adresses OPC UA. | [Serveurs Modbus TCP et OPC UA](/acquisition/servers/) |
+| Broker MQTT interne | Les valeurs sont publiées sur le broker local du boîtier pour Node-RED et vos applications. | [API MQTT](/integration/mqtt-api/) |
+
+Pour les sorties MQTT JSON et Sparkplug B, une variable dont le réglage **History** n'est pas **Off** est rattrapée après une coupure de connexion : les valeurs manquées sont renvoyées dans l'ordre. Une variable en **Off** n'est envoyée qu'en direct.
+
+## Ouvrir le Data-Plug
+
+1. Dans le menu de gauche, ouvrez **Data & Monitoring > Data-Plug**.
+2. La page **Data-Plug configurator** s'affiche avec deux onglets :
+   - **Variables** : vos équipements et leurs variables, sous forme de tableau ;
+   - **Logic** : vos programmes Ladder et Structured Text.
+3. Le bouton **Engine**, en haut à droite, indique l'état du moteur d'acquisition : pastille verte quand il fonctionne, rouge sinon.
+
+La page du configurateur se présente ainsi.
+
+<figure class="wide">
+
+![Page Data-Plug configurator de HAI-OS : onglets Variables et Logic, bouton Engine, liste des équipements à gauche et tableau des variables](./data-plug-2.png)
+
+</figure>
+
+La prise en main du tableau est décrite dans [Configurer l'acquisition](/acquisition/configuration/).
+
+:::caution
+Si la page affiche **The Telegraf engine is active: use the classic configurator.**, votre boîtier fonctionne encore avec l'ancien moteur d'acquisition. Le lien **Open the classic configurator** ouvre l'ancienne configuration. <!-- À VÉRIFIER : conduite à tenir pour le client dans ce cas (contacter le support ? bascule depuis le bouton Engine ?) -->
+:::

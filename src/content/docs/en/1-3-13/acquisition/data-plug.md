@@ -3,9 +3,11 @@ title: "Data-Plug"
 description: "The Data-Plug, HAI-OS's acquisition engine: multi-protocol polling, unification through the internal MQTT broker and forwarding to the cloud."
 sidebar:
   order: 1
+banner:
+  content: 'This page describes HAI-OS 1.3.13 and earlier. For HAI-OS 1.3.14 and later, see the <a href="/en/acquisition/data-plug/">current version of this page</a>.'
 ---
 
-![](../../acquisition/data-plug-1.webp)
+![](../../../1-3-13/acquisition/data-plug-1.webp)
 
 ## What is the Data-Plug?
 
