@@ -1,149 +1,127 @@
 ---
 title: "Data-Explorer"
-description: "Visualiser les variables historisées : configuration des séries, modes historique et temps réel, affichage par catégorie et suivi sur carte."
+description: "Afficher l'historique et les valeurs en direct des variables du HAI-P200-4G : courbes, comparaison de périodes, agrégation, vues enregistrées et export CSV."
 sidebar:
   order: 1
 ---
 
-Bienvenue dans ce guide de prise en main du **Data-Explorer**, l'outil de visualisation de données natif de votre contrôleur HAI-P200-4G. Ce tutoriel vous montrera comment explorer, analyser et comparer les données collectées par votre Data-Plug au travers de graphiques interactifs et personnalisables.
+Le Data-Explorer affiche les données enregistrées par le Data-Plug sous forme de courbes ou de tableau. Il sert à analyser une période passée, à suivre les valeurs en direct, à comparer deux périodes ou à exporter les données en CSV.
 
 ## Prérequis
 
-- Le contrôleur HAI-P200-4G
+- Un HAI-P200-4G avec HAI-OS.
+- Des variables historisées : leur réglage **History** n'est pas sur **Off** (voir [Historisation des données](/acquisition/history/)).
 
-- HAI-OS
+## Ouvrir le Data-Explorer
 
-- Des variables préalablement configurées et collectées via le **Data-Plug**
+Ouvrez **Data & Monitoring > Data-Explorer**. La barre du haut regroupe le mode, la période, l'affichage et les actions. Le panneau **Curves** liste les variables tracées.
 
-## Qu'est-ce que le Data-Explorer ?
+<figure class="wide">
 
-Le Data-Explorer est l'interface d'analyse de données intégrée à HAI-OS. Il se connecte directement à la base de données locale du Data-Plug (SQLite) et au broker MQTT interne pour vous offrir une visualisation fluide de vos équipements industriels.
+![Data-Explorer en mode Historical : barre du haut avec le mode, la période et les boutons Save et Export CSV, panneau Curves avec trois variables, courbes sur 24 heures](./data-explorer-1.png)
 
-Ses atouts principaux :
+</figure>
 
-- **Double temporalité :** Visualisez vos archives (Mode Historique) ou surveillez vos machines en temps réel (Mode Live).
+## Choisir le mode
 
-- **Affichage contextuel :** Le Data-Explorer adapte automatiquement le type de graphique (courbe, barres, escalier) en fonction de la catégorie de la variable définie dans le Data-Plug (Mesure, Compteur, État, Alarme).
+**Mode** propose trois choix :
 
-- **Comparaison facile :** Superposez vos données actuelles avec celles de la période précédente en un clic.
+| Mode | Usage |
+|---|---|
+| **Historical** | Analyser une période passée. |
+| **Live** | Suivre les valeurs en direct, sur une fenêtre glissante. |
+| **Batch** | Afficher la période exacte d'un lot de production (voir [Gestion des lots](/monitoring/batches/)). |
 
-- **Analyse par lot** : ouvrez le graphique directement calé sur la durée exacte d'un lot de production depuis la page Batches.
+### Période en mode Historical
 
-- **Traces GPS** : les variables de position collectées en NMEA 0183 s'affichent sur une carte, en historique comme en direct, synchronisée avec les courbes.
+**Time range** propose 15 min, 1 h, 6 h, 12 h, 1 jour, 3 jours, 7 jours, 30 jours, ou **Custom**. Avec **Custom**, saisissez le début et la fin dans **From** et **To**, dans le menu **Options**.
 
-![](./data-explorer-1.png)
+Zoomez avec la molette de la souris sur le graphique, ou avec la barre de défilement placée dessous : la zone visible est relue avec plus de détail. **Full range** annule le zoom.
 
-## Configuration des graphiques (Séries)
+### Fenêtre en mode Live
 
-Pour commencer à visualiser vos données, vous devez définir quelles variables afficher. Cliquez sur l'icône en forme d'engrenage (**Settings**) en haut à droite de l'interface pour ouvrir le panneau **Charts Configuration**.
+**Live window** règle la durée affichée : 1, 5, 10, 15, 30 ou 60 minutes (10 par défaut). Les nouvelles valeurs s'ajoutent à droite au fil de l'eau.
 
-![](./data-explorer-2.png)
+## Ajouter des courbes
 
-1.  Cliquez sur le bouton **Add** pour ajouter une nouvelle série de données.
+1. Dans le panneau **Curves**, cliquez sur **Add a curve**.
+2. Choisissez la variable dans **Choose a variable…**. Le champ **Search a variable…** filtre la liste.
+3. Réglez la courbe si besoin :
+   - **Colour** : couleur de la courbe ;
+   - **Curve type** : **Auto curve**, **Smooth**, **Straight** ou **Steps** ;
+   - **Left / right axis** : place la courbe sur un second axe, à droite, utile pour deux grandeurs d'échelles différentes (une température et une pression, par exemple) ;
+   - **Show / hide** : masque la courbe sans la retirer ;
+   - **Remove** : la retire.
 
-2.  **Variable** : Sélectionnez dans le menu déroulant la variable que vous souhaitez tracer. L'unité s'affichera automatiquement à côté.
+### Tracés selon la catégorie
 
-3.  **Color (Couleur)** : Cliquez sur la pastille de couleur pour attribuer une teinte spécifique à cette courbe sur le graphique.
+Le Data-Explorer choisit le tracé selon la catégorie de la variable :
 
-4.  **Right Axis (Axe de droite)** : Si vous tracez des variables avec des échelles très différentes (ex: une température de 20°C et une pression de 1500 mbar), activez cet interrupteur. La courbe utilisera alors l'échelle graduée sur la droite de l'écran pour rester lisible.
+| Catégorie | Tracé |
+|---|---|
+| Mesure | Courbe |
+| État, alarme | Graphique en escalier, chaque variable sur sa propre bande |
+| Compteur | Total par intervalle, en barres |
+| Position | Tracé du parcours, sous le graphique, avec le point de départ et le point d'arrivée |
 
-5.  Cliquez sur l'icône de la disquette (💾 **Save**) sur la page principale pour mémoriser votre tableau de bord.
+### Lignes de seuil
 
-## Modes d'analyse : Historique & Temps Réel (Live)
+**Threshold lines** ajoute à une courbe des lignes horizontales en pointillés. Cliquez sur **Free line**, puis saisissez la valeur, un libellé et une couleur.
 
-Le Data-Explorer propose deux modes de fonctionnement, accessibles via le sélecteur principal en haut de la page : **Historical** et **Live**.
+## Régler l'agrégation et l'affichage
 
-### 1. Le mode Historical (Historique)
+Le menu **Options** regroupe :
 
-Ce mode interroge la base de données du Data-Plug pour afficher les données passées.
+**1\. Measures: step** — intervalle de calcul des mesures : **Raw** (valeurs brutes), **Second**, **Minute**, **5 minutes**, **Hour**, **Day**, **Week** ou **Month**. Les pas trop fins pour la période ne sont pas proposés ; **Raw** n'est disponible que jusqu'à 2 heures.
 
-![](./data-explorer-3.png)
+**2\. Function** — calcul appliqué sur chaque intervalle : **Average**, **Minimum** ou **Maximum**.
 
-- **Period (Période)** : Choisissez une fenêtre de temps prédéfinie (de 10 minutes à 6 mois). Le graphique s'ajustera automatiquement.
+**3\. Counters: total per** — intervalle de cumul des compteurs : **Hour**, **Day**, **Week** ou **Month**.
 
-- **Custom (Personnalisé)** : En sélectionnant _Custom_ dans la liste des périodes, deux champs de calendrier apparaissent pour définir une date de début et de fin exactes.
+**4\. Connect points** — relie toujours les points d'une courbe, même à travers un trou. Décochée, les trous restent visibles.
 
-- **Compare (Comparaison)** : Activez ce switch pour superposer la période actuelle avec la période précédente équivalente (tracée en pointillés). _Exemple : Si vous regardez les 24 dernières heures, le mode Compare affichera en surimpression les 24 heures d'avant._ Vous pouvez aussi définir une date de comparaison manuelle.
+**5\. Markers** — points sur la courbe : **Auto (few points)**, **Always** ou **Hidden (line only)**.
 
-#### 2. Le mode Live (Temps Réel)
+Sous le graphique, une mention indique si les valeurs sont brutes (**Raw values**) ou agrégées, et le nombre de points.
 
-Ce mode se connecte directement au broker MQTT pour vous offrir un rafraîchissement ultra-rapide et continu des valeurs de vos capteurs.
+## Comparer deux périodes
 
-![](./data-explorer-4.png)
+Dans **Options**, cochez **Compare with another period**, puis choisissez **Start of compared period**. La période comparée, de même durée, se superpose à la période affichée.
 
-- **Window (Fenêtre)** : Définissez la durée glissante affichée à l'écran (ex: la dernière minute, les 10 dernières minutes). Le graphique défilera tout seul au rythme des nouvelles mesures.
+## Afficher les textes et les dates
 
-## L'affichage intelligent selon les Catégories
+**Display** bascule entre **Curves** et **Table**. Le tableau liste, horodatées, les valeurs des variables de type texte ou date, qui ne se tracent pas en courbe.
 
-Le comportement visuel du Data-Explorer dépend directement de la **Category** que vous avez attribuée à votre variable lors de sa création dans le Data-Plug. Le système sépare intelligemment l'espace de dessin pour ne pas mélanger les types de graphiques :
+- **Filter (value or name)** filtre les lignes.
+- **Sort by time** trie du plus ancien au plus récent, ou l'inverse.
+- **Add the selected curves** ajoute au tableau les variables des courbes.
+- **Export table as CSV** exporte toutes les lignes filtrées de la période, jusqu'à 100 000.
 
-- **Catégorie Measure (Mesure)** : Affichée sous forme de courbe classique lissée (Line chart).
+En mode **Live**, le tableau se rafraîchit toutes les 5 secondes.
 
-- ![](./data-explorer-5.png)
+## Enregistrer une vue
 
-- **Catégorie Counter (Compteur)** : Affichée sous forme d'histogrammes (Bar chart) représentant la consommation sur l'intervalle donné en mode Historique. (Note : en mode Live, le compteur s'affiche sous forme de courbe de progression en temps réel).
+Une vue garde les variables, leurs réglages, la période et les options.
 
-- ![](./data-explorer-6.png)
+- **Save** enregistre la vue en cours.
+- Le menu **Views** permet de **Save as…**, **Rename view**, **Delete view** et **Set as default view**. La vue par défaut s'ouvre à l'arrivée sur la page. Les vues enregistrées apparaissent aussi sous **Data-Explorer** dans le menu de navigation.
 
-- **Catégories State et Alarm (État / Alarme)** : Affichées sous forme de graphique en "escalier" (Step chart), idéal pour voir les basculements d'états d'une machine.
+## Exporter en CSV
 
-- ![](./data-explorer-7.png)
+**Export CSV** télécharge les valeurs des courbes affichées, sur la période affichée.
 
-- **Catégorie Position** : affichée non pas dans le graphique mais sur une carte, sous forme de trace reliant les points enregistrés. Voir la section _**Suivre une position sur une carte**_. 
-- ![](./data-explorer-8.png)
+## Afficher les photos des caméras
 
-## Suivre une position sur une carte
+Si des caméras sont configurées, **Photos** affiche sur le graphique des repères aux instants où une photo a été prise. Cliquez sur un repère pour ouvrir la photo, la parcourir avec **Previous photo** et **Next photo**, ou la télécharger avec **Download photo**. **Cameras shown** choisit les caméras affichées.
 
-Une variable de catégorie **Position** — déclarée dans le Data-Plug sur une trame de navigation NMEA 0183 — ne porte pas une valeur numérique mais un point GPS. Le Data-Explorer l'affiche donc sur une carte, dans un panneau qui apparaît sous le graphique dès qu'une série de ce type est sélectionnée. Vous la sélectionnez comme n'importe quelle autre variable, dans le panneau **Charts Configuration**, et la couleur choisie devient celle de la trace.
+## Accès invité
 
-**Ce que montre la carte**
+Si l'administrateur a ouvert le Data-Explorer aux invités (voir [Accès invité](/network/guest-access/)), un invité peut consulter les courbes et exporter les données, mais il ne peut pas enregistrer de vue.
 
-Le trajet parcouru sur la période affichée, dans la couleur de la série. Une légende sous la carte rappelle le nom de la variable et le nombre de points tracés — ou vous signale qu'aucune position n'a été enregistrée sur la période. Plusieurs traces peuvent cohabiter : chacune garde sa couleur.
+## Dépannage
 
-**Survol synchronisé**
+**« No data for this period. »** Aucune valeur enregistrée sur la période : élargissez **Time range**, ou vérifiez le réglage **History** de la variable.
 
-En passant la souris sur le graphique, un marqueur se déplace sur la carte à l'endroit où se trouvait l'équipement à cet instant, et l'infobulle affiche la latitude et la longitude correspondantes. Le lien fonctionne dans les deux sens : en survolant la trace sur la carte, le graphique se positionne sur l'instant correspondant. Si aucune position n'a été enregistrée à cet instant précis, rien n'est affiché plutôt qu'un point approximatif.
+**Une variable texte ou date n'apparaît pas dans les courbes.** Ces variables ne se tracent pas : passez en **Table**.
 
-**Historique et direct**
-
-En mode Historical, la trace couvre la période sélectionnée, et les points sont espacés selon le pas d'agrégation des mesures (voir _Agrégation des données_) : une période longue donne une trace allégée, sans changer le trajet. En mode Live, la carte se complète au fil des positions reçues, point par point, sans agrégation.
-
-**Graphique et carte**
-
-Les deux coexistent : les variables numériques restent dans le graphique, les positions vont sur la carte. Si votre sélection ne contient que des positions, le graphique disparaît et seule la carte s'affiche.
-
-**Export**
-
-Les variables de position sont incluses dans l'export CSV comme les autres, sous forme de couple latitude/longitude.
-
-## Agrégation des données
-
-Lorsque vous affichez de longues périodes en mode _Historique_, le Data-Explorer agrège automatiquement les données pour garantir la rapidité d'affichage et la clarté du graphique.
-
-Dans le panneau de configuration (⚙️), vous trouverez la section d'agrégation :
-
-- **Measures Aggregation Step** : Définit le pas de regroupement pour les mesures (ex: Moyenne par Minute, par Heure, par Jour). Le système l'ajuste automatiquement selon la période choisie, mais vous pouvez le forcer. Ce pas commande également l'espacement des points de la carte lorsque des positions sont affichées.
-
-- **Function** : Choisissez comment les mesures sont résumées dans ce pas de temps (Average pour la moyenne, Min, ou Max). Ce champ ne s'applique pas aux positions — une moyenne de coordonnées n'aurait pas de sens, chaque point tracé est un point réellement mesuré. Il disparaît donc si votre sélection ne contient que des positions.
-
-- **Counter Aggregation Step** : Définit le pas de calcul pour les consommations de vos compteurs (ex: consommation par Heure, par Jour).
-
-![](./data-explorer-9.png)
-
-## L'Export de données (CSV)
-
-**Export CSV (Téléchargement des données)** Le Data-Explorer vous permet de télécharger les données brutes sur la période affichée sous forme de fichier tableur.
-
-- **Comment faire :** Cliquez sur le bouton avec l'icône de téléchargement (📥) situé en haut à droite de l'interface.
-
-- **Ce qui est exporté :** L'export génère un fichier CSV contenant uniquement les données des **variables sélectionnées** et correspondant à la **période de temps actuellement affichée** à l'écran.
-
-## Analyser un lot de production
-
-Depuis la page **Batches**, vous pouvez ouvrir le Data-Explorer directement calé sur la durée exacte d'un lot. Le graphique s'affiche alors avec un bandeau **Time range locked on batch** : la période est verrouillée et les sélecteurs de temps ainsi que la comparaison sont désactivés, pour garantir que vous analysez bien la fenêtre du lot. Un bouton permet de déverrouiller la plage pour reprendre une exploration libre, ou de revenir à la liste des lots.
-
-## Mode Invité (Guest Access)
-
-Le Data-Explorer fait partie des pages exposables en libre accès : vos opérateurs peuvent consulter les données, tracer leurs courbes et les exporter en CSV sans mot de passe, et sans pouvoir modifier la configuration du contrôleur. La seule restriction propre à cette page est l'impossibilité d'enregistrer une configuration de graphiques — le bouton de sauvegarde n'apparaît pas pour un invité.
-
-Pour l'activer, consultez la documentation 👀 Accès Invité (Guest Access)
+**La courbe est en marches au lieu d'une ligne.** La variable est en catégorie État ou Alarme, ou **Curve type** est sur **Steps**.

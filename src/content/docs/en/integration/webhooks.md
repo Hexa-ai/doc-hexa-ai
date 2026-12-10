@@ -2,7 +2,7 @@
 title: "Webhooks"
 description: "Push data to your own servers: connection settings, target routes, buffering and testing."
 sidebar:
-  order: 2
+  order: 4
 ---
 
 The **Webhooks** module connects your HAI-P200-4G controller to your own IT servers or cloud platforms. Instead of waiting for you to log in to the box to read the data, the controller actively and securely **pushes** its health status and its periodic reports to the API of your choice.

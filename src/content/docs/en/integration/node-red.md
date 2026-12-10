@@ -2,7 +2,7 @@
 title: "Node-RED"
 description: "Install the Data-Plug's Node-RED module and configure the DataPlug History node: inputs, outputs and non-root operation."
 sidebar:
-  order: 4
+  order: 6
 ---
 
 If you use **Node-RED** (the visual programming tool built into your controller) to create automations, you may need to consult data recorded in the past.

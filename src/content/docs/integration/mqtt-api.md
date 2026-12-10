@@ -1,194 +1,196 @@
 ---
 title: "API MQTT"
-description: "Piloter le contrôleur par MQTT : redémarrage, historisation, SMS, télémétrie, état du stockage et position."
+description: "Piloter le HAI-P200-4G et lire ses données par le broker MQTT local : redémarrage, historisation, SMS, valeurs des équipements, alarmes, stockage et position."
 sidebar:
-  order: 3
+  order: 5
 ---
 
-Le courtier (broker) MQTT interne de votre contrôleur HAI-P200-4G ne sert pas uniquement à faire transiter les données de vos équipements. Il agit également comme une véritable **API locale** vous permettant de piloter les fonctions systèmes du boîtier directement depuis vos applications (comme Node-RED, le runtime CODESYS, ou tout autre client MQTT local).
-
-Ce guide recense l'ensemble des "Topics Commande" (sujets) auxquels le système HAI-OS est abonné, ainsi que les formats de messages (Payloads) attendus.
+Le HAI-P200-4G embarque un broker MQTT local. Node-RED et les applications installées sur le boîtier s'y connectent pour lire les valeurs des équipements, envoyer des SMS ou redémarrer le contrôleur. Cette page liste les topics disponibles et le format de leurs messages.
 
 ## Prérequis
 
-- Le contrôleur HAI-P200-4G
+- Un HAI-P200-4G avec HAI-OS.
+- Un client MQTT qui tourne sur le boîtier, par exemple Node-RED (menu **Add-ons**), connecté à `localhost`, port `1883`.
 
-- HAI-OS
+## Contrôler l'alimentation
 
-## 1. Contrôle de l'alimentation (Reboot & Shutdown)
+| Topic | Action |
+|---|---|
+| `service/reboot` | Redémarre le boîtier. |
+| `service/shutdown` | Éteint le boîtier. |
 
-Il est possible de déclencher un redémarrage ou un arrêt complet et propre du contrôleur via de simples requêtes MQTT.
+Le contenu du message est ignoré : `1`, `true` ou un message vide conviennent.
 
-- **Redémarrer le système (Reboot)**
+## Suspendre l'historisation
 
-    - **Topic** : service/reboot
+| Topic | Action |
+|---|---|
+| `service/dataplug/record/stop` | Suspend l'enregistrement de l'historique. L'acquisition continue. |
+| `service/dataplug/record/start` | Reprend l'enregistrement. |
 
-    - **Payload** : _(Le contenu du message n'a pas d'importance, vous pouvez envoyer "1", "true" ou un texte vide)._
-
-    - **Action** : Le système HAI-OS intercepte le message et lance immédiatement la commande système sudo reboot.
-
-- **Éteindre le système (Shutdown)**
-
-    - **Topic** : service/shutdown
-
-    - **Payload** : _(Contenu ignoré)._
-
-    - **Action** : Le système lance la procédure d'arrêt (sudo shutdown -h now), ce qui coupe les services et fige le système de fichiers avant l'extinction électrique.
-
-## 2. Pilotage de l'historisation (Data-Plug)
-
-Par défaut, le Data-Plug enregistre (historise) les données en continu dans sa base SQLite locale (le mécanisme de Store & Forward). Vous pouvez mettre cet enregistrement en pause de manière programmatique, par exemple pour éviter de remplir la base de données de valeurs aberrantes lors d'une phase de maintenance d'une machine.
-
-- **Mettre en pause l'historisation**
-
-    - **Topic** : service/dataplug/record/stop
-
-    - **Payload** : _(Contenu ignoré)._
-
-    - **Action** : Force un "Commit" (sauvegarde) immédiat des données en mémoire vers le disque, puis suspend l'enregistrement des nouvelles données entrantes. (Le bouton "Historization (On/Off)" de l'interface basculera visuellement sur "Off").
-
-- **Reprendre l'historisation**
-
-    - **Topic** : service/dataplug/record/start
-
-    - **Payload** : _(Contenu ignoré)._
-
-    - **Action** : Réactive l'enregistrement des données en base de données.
+Le contenu du message est ignoré. Les réglages d'historique de chaque variable ne sont pas modifiés.
 
 :::caution
-Cet état est persistant : il survit à un redémarrage du contrôleur. Si vous suspendez l'historisation pour une maintenance, n'oubliez pas de la réactiver — un reboot ne la rétablira pas.
+La suspension n'est pas affichée dans le configurateur, et elle ne survit pas à un redémarrage du boîtier : l'enregistrement reprend alors de lui-même. Si votre flux suspend l'historique pendant une maintenance, publiez `service/dataplug/record/start` à la fin, et republiez `stop` après un redémarrage si la maintenance continue.
 :::
 
-## 3. Communication SMS (Envoi & Réception)
-
-Si votre boîtier HAI-P200-4G est équipé d'une carte SIM valide et que le modem est configuré, vous pouvez utiliser MQTT pour envoyer et recevoir des SMS. C'est particulièrement utile depuis Node-RED pour créer des alertes personnalisées.
+## Envoyer et recevoir des SMS
 
 ### Envoyer un SMS
 
-Pour expédier un message texte vers un téléphone portable :
+Publiez sur `service/sms/send` un message JSON avec le numéro au format international :
 
-- **Topic** : service/sms/send
-
-- **Payload attendu (Format JSON strict)** :
-
-    JSON
-
-    ```
-    { "number": "+33612345678", "message": "Alerte : Niveau cuve bas !" }
-    ```
-
-    _(Remarque : Assurez-vous d'utiliser le format international pour le numéro de téléphone, par exemple +33 pour la France)_.
-
-### Écouter les SMS entrants
-
-À l'inverse, si quelqu'un envoie un SMS au numéro de la carte SIM du contrôleur, le système va le lire, l'effacer de la mémoire du modem, et le publier sur le broker MQTT.
-
-- **Topic (à écouter)** : service/sms/received
-
-- **Payload généré (Format JSON)** :
-
-    JSON
-
-    ```
-    { "number": "+33612345678", "message": "Texte du SMS reçu" }
-    ```
-
-    _(Dans Node-RED, vous pouvez utiliser un nœud mqtt in abonné à ce topic pour déclencher des actions, comme par exemple : si le message contient le mot "STATUS", répondre par un SMS donnant l'état de la machine)_.
-
-## 4. Écouter les données des capteurs (Télémétrie)
-
-Le Data-Plug unifie toutes les données collectées (peu importe le protocole d'origine : Modbus, OPC-UA, S7, BACnet/IP et Internal MQTT (Node-RED)) et les publie en temps réel sur le broker MQTT interne via le moteur Telegraf pour certains protocoles. Cela vous permet d'intercepter n'importe quelle valeur pour créer vos propres logiques de traitement.
-
-**Structure des Topics** Le système organise les données de manière hiérarchique pour vous permettre de filtrer facilement ce que vous souhaitez écouter :
-
-- **Écouter absolument toutes les données** : data/all/#
-
-- **Écouter uniquement les variables favorites** : data/favorites/#
-
-- **Structure détaillée d'un topic** : data/all/<catégorie>/<nom\_de\_la\_variable>/<niveau\_alarme> _(Exemples : data/all/measure/Temperature\_Moteur/default ou data/all/alarm/Defaut\_Pompe/error)_
-
-**Format du message (Payload)** Les données sont publiées au format JSON standardisé. La valeur brute lue sur votre équipement se trouve toujours dans l'objet fields sous la clé value.
-
-Exemple de payload MQTT généré :
-
-JSON
-
+```json
+{ "number": "+33612345678", "message": "Alerte : niveau cuve bas !" }
 ```
+
+### Écouter les SMS reçus
+
+Abonnez-vous à `service/sms/received`. Chaque SMS reçu par le boîtier y est publié :
+
+```json
+{ "number": "+33612345678", "message": "Texte du SMS reçu" }
+```
+
+Exemple d'usage : un flux Node-RED qui répond par SMS à un message contenant « STATUS ».
+
+## Lire les valeurs des équipements
+
+Le Data-Plug publie les valeurs sur le broker local seulement si la publication est activée. Elle est désactivée par défaut, car HAI-OS, l'historique et les alarmes n'en ont pas besoin.
+
+### Activer la publication
+
+1. Ouvrez **Data & Monitoring > Data-Plug**.
+2. Cliquez sur le bouton **Engine**.
+3. Dans **Publish values to the local MQTT broker**, activez **Publish values to local MQTT broker**.
+4. Cliquez sur **Apply**.
+
+Même désactivée, la publication des alarmes continue (voir plus bas).
+
+![Panneau Engine du Data-Plug : bloc Publish values to the local MQTT broker avec l'interrupteur activé et le bouton Apply](./mqtt-api-1.png)
+
+### Topics des équipements
+
+Les valeurs sont regroupées par équipement, sous le préfixe `hai/<nom du boîtier>`, où le nom est le nom réseau (hostname) du boîtier :
+
+| Topic | Contenu | Retenu |
+|---|---|---|
+| `hai/<boîtier>/dev/<équipement>/state` | État complet de l'équipement : toutes ses variables. Publié au démarrage, après chaque modification de la configuration et toutes les 60 s. | Oui |
+| `hai/<boîtier>/dev/<équipement>/delta` | Seulement les variables qui ont changé, regroupées toutes les 250 ms. Aucun message si rien ne change. | Non |
+| `hai/<boîtier>/status` | Disponibilité du Data-Plug : `{"v": 1, "box": "usine-a", "state": "online"}`, ou `"offline"` si le Data-Plug s'arrête. | Oui |
+
+Pour tout recevoir, abonnez-vous à `hai/+/dev/#`. Un client qui se connecte reçoit aussitôt le dernier état complet de chaque équipement, grâce au message retenu.
+
+Un équipement de plus de 1 000 variables, ou dont le message dépasserait 128 Kio, est publié en plusieurs parties : `…/state/1`, `…/state/2`, et ainsi de suite.
+
+### Format d'un message
+
+```json
 {
-  "fields": {
-    "value": 42.5
-  },
-  "name": "Temperature_Moteur",
-  "tags": {
-    "category": "measure",
-    "unit": "°C",
-    "favorite": "true"
-  },
-  "timestamp": 1710425000000
-}
-```
-
-**Intégration dans Node-RED** Dans l'application Node-RED incluse sur le contrôleur, il vous suffit de glisser un nœud mqtt in, de le connecter au broker local (localhost sur le port 1883), et de vous abonner au topic souhaité (ex: data/all/#).
-
-Si vous paramétrez le nœud MQTT pour parser automatiquement le JSON (Output: a parsed JSON object), vous pourrez extraire directement la valeur de votre capteur dans les nœuds suivants en utilisant le chemin : msg.payload.fields.value.
-
-![](./mqtt-api-1.png)
-
-## 5. Surveiller l'état du stockage (Mémoire interne & externe)
-
-Le contrôleur surveille en arrière-plan l'espace disque disponible sur sa mémoire interne ainsi que sur les éventuels supports de stockage externes (comme une carte SD secondaire ou une clé USB). Ces statistiques sont publiées automatiquement toutes les 5 minutes sur le broker MQTT.
-
-**Topic (à écouter) :** service/storage/status
-
-**Payload généré (Format JSON) :**
-
-JSON
-
-```
-{
-  "internal": {
-    "used": 5495607296,
-    "total": 30158270464,
-    "free": 23380758528,
-    "percent": 19.0
-  },
-  "external": {
-    "used": 1073741824,
-    "total": 31914983424,
-    "free": 30841241600,
-    "percent": 3.4
+  "v": 1, "box": "usine-a", "dev": "Automate1", "seq": 12345, "kind": "full", "ts": 1764200000123,
+  "vars": {
+    "Cuve.Niveau":  {"v": 12.5, "ts": 1764200000100, "q": "good", "t": "float", "u": "m", "c": "measure", "l": "default"},
+    "Pompe.Marche": {"v": true, "ts": 1764199990000, "q": "good", "t": "bool", "c": "state", "l": "default"}
   }
 }
 ```
 
-:::tip
-Les tailles used, total et free sont exprimées en octets. La clé "external" renverra null si aucun support de stockage secondaire monté et valide n'est détecté.
+| Champ | Contenu |
+|---|---|
+| `v` | Version du format, toujours `1`. |
+| `box`, `dev` | Nom du boîtier et de l'équipement. |
+| `seq` | Compteur de messages. Un saut de numéro signale un message perdu : relisez alors le topic `state`. |
+| `kind` | `full` sur `state`, `delta` sur `delta`. |
+| `ts` | Heure d'envoi, en millisecondes depuis le 1er janvier 1970 (UTC). |
+| `part`, `parts` | Présents seulement si l'équipement est publié en plusieurs parties. |
+| `vars` | Une entrée par variable, sous son nom. |
+
+Pour chaque variable :
+
+| Champ | Contenu |
+|---|---|
+| `v` | La valeur. `null` si elle n'est pas un nombre valide. |
+| `ts` | Date d'acquisition de la valeur, en millisecondes (UTC). |
+| `q` | Qualité : `good`, ou `bad` si la lecture a échoué. |
+| `t` | Type : `bool`, `int`, `float` ou `string`. Seulement dans `state`. |
+| `u` | Unité, si la variable en a une. Seulement dans `state`. |
+| `c` | Catégorie de la variable (ex : `measure`, `state`, `alarm`). |
+| `l` | Niveau d'alarme du topic (ex : `default`). |
+| `forced` | Présent et à `true` si la valeur est forcée. |
+
+Dans un nœud **mqtt in** de Node-RED, choisissez la sortie **a parsed JSON object** : la valeur d'une variable se lit alors dans `msg.payload.vars["Cuve.Niveau"].v`.
+
+:::caution
+Les anciens topics `data/all/…` et `data/favorites/…` ne sont plus publiés. Les flux Node-RED abonnés à `data/all/#` ne reçoivent plus rien : abonnez-les aux topics `hai/<boîtier>/dev/…` et adaptez la lecture de la valeur (`vars[…].v` au lieu de `fields.value`).
 :::
 
-## 6. Connaître la position du contrôleur
+## Suivre les alarmes
 
-Le contrôleur estime sa position géographique à partir des informations du réseau mobile et publie le résultat **toutes les heures** sur le broker interne. Le message est **retained** : un client qui se connecte reçoit immédiatement la dernière position connue.
+| Topic | Contenu | Retenu |
+|---|---|---|
+| `hai/<boîtier>/alarms` | Un message à chaque changement d'état d'une alarme. | Non |
+| `hai/<boîtier>/alarms/state` | État actuel de toutes les alarmes. | Oui |
 
-**Topic (à écouter)** : service/location
+Les alarmes sont publiées même quand **Publish values to local MQTT broker** est désactivé.
 
+Exemple d'événement :
+
+```json
+{"v": 1, "box": "usine-a", "seq": 812, "ts": 1764200000123, "alarm": "Cuve.Niveau_SH", "severity": "warning", "state": 1, "kind": "raise", "notify": true}
 ```
+
+| Champ | Contenu |
+|---|---|
+| `alarm` | Nom de l'alarme. |
+| `severity` | Gravité : `info`, `warning` ou `error`. |
+| `state` | `0` = inactive, `1` = active, `2` = suspendue. |
+| `kind` | `raise` (apparition), `clear` (disparition) ou `suppress` (suspension). |
+| `notify` | `true` si l'événement déclenche une notification. |
+| `cause` | Présent seulement dans certains cas, par exemple `disabled` quand l'alarme est désactivée. |
+
+`seq` reprend le numéro du journal d'alarmes du boîtier : si un numéro manque, relisez `alarms/state`.
+
+## Écrire une variable depuis Node-RED
+
+Le Data-Plug ne reçoit pas d'écriture par le broker local. Pour qu'un flux Node-RED écrive une variable, passez par les serveurs du boîtier : connectez le flux au serveur OPC UA ou Modbus TCP du Data-Plug, et autorisez l'écriture de la variable. Voir [Serveurs Modbus TCP et OPC UA](/acquisition/servers/).
+
+## Surveiller le stockage
+
+Le topic `service/storage/status` donne l'occupation de la mémoire interne et de la carte microSD. Il est publié toutes les 5 minutes, en message retenu :
+
+```json
 {
-  "latitude": 48.8566,
-  "longitude": 2.3522,
-  "accuracy": 1969,
-  "source": "cell",
-  "resolved_at": "2026-07-30T14:05:12+0200",
-  "provider": "https://..."
+  "internal": {"used": 5495607296, "total": 30158270464, "free": 23380758528, "percent": 19.0},
+  "external": {"used": 1073741824, "total": 31914983424, "free": 30841241600, "percent": 3.4}
 }
 ```
 
-- **accuracy** : précision estimée, en **mètres**. Peut être null.
-- **source** : cell lorsque la cellule du réseau a été résolue précisément, cell-neighbours lorsque la position est le barycentre de plusieurs cellules voisines — donc moins précise.
-- **resolved\_at** : date et heure de la résolution, dans le fuseau local du contrôleur.
-- **provider** : le service de géolocalisation interrogé.
+`used`, `total` et `free` sont en octets. `external` vaut `null` si aucune carte valide n'est montée.
 
-:::caution
-Cette position est déduite du réseau mobile, pas d'un GPS : comptez une précision de l'ordre de la centaine de mètres à plusieurs kilomètres selon la densité du réseau. Elle sert à localiser une installation, pas à suivre un véhicule.
-:::
+## Connaître la position du boîtier
 
-Si la fonction de géolocalisation est désactivée, le contrôleur efface le message retained et ne publie plus rien.
+Le topic `service/location` donne la position estimée du boîtier. Il est publié toutes les heures, en message retenu :
+
+```json
+{
+  "latitude": 48.8566, "longitude": 2.3522, "accuracy": 1969,
+  "source": "cell", "resolved_at": "2026-07-30T14:05:12+0200", "provider": "…"
+}
+```
+
+| Champ | Contenu |
+|---|---|
+| `accuracy` | Rayon en mètres dans lequel se trouve le boîtier. Peut valoir `null`. |
+| `source` | `cell` : position de la cellule 4G ; `cell-neighbours` : estimée à partir des cellules voisines, moins précise. |
+| `resolved_at` | Date de l'estimation, dans le fuseau horaire du boîtier. |
+| `provider` | Service de géolocalisation interrogé. |
+
+La position vient du réseau mobile, pas d'un GPS : comptez une précision de quelques centaines de mètres à plusieurs kilomètres. Si la géolocalisation est désactivée, le boîtier efface le message retenu et ne publie plus rien.
+
+## Dépannage
+
+**Aucune valeur sur `hai/…/dev/…`.** La publication est désactivée : activez-la dans le panneau **Engine**. Le panneau signale aussi quand Node-RED est installé sans recevoir de valeurs.
+
+**Un flux Node-RED existant ne reçoit plus rien.** Il est abonné aux anciens topics `data/all/…` : voir l'encadré ci-dessus.
+
+**L'historique a des trous inexpliqués.** Un flux a peut-être publié `service/dataplug/record/stop` sans le `start` correspondant.

@@ -2,7 +2,7 @@
 title: "MQTT API"
 description: "Drive the controller over MQTT: reboot, historisation, SMS, telemetry, storage status and location."
 sidebar:
-  order: 3
+  order: 5
 ---
 
 The internal MQTT broker of your HAI-P200-4G controller does not only carry your equipment's data. It also acts as a genuine **local API**, letting you drive the box's system functions straight from your applications (Node-RED, the CODESYS runtime, or any other local MQTT client).
@@ -132,7 +132,7 @@ JSON
 
 If you set the MQTT node to parse the JSON automatically (Output: a parsed JSON object), you can extract your sensor's value directly in the following nodes, using the path msg.payload.fields.value.
 
-![](../../integration/mqtt-api-1.png)
+![](../../1-3-13/integration/mqtt-api-1.png)
 
 ## 5. Monitoring storage status (internal & external memory)
 

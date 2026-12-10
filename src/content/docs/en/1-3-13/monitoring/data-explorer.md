@@ -3,6 +3,8 @@ title: "Data-Explorer"
 description: "Visualise historised variables: series configuration, historical and live modes, display by category and position tracking on a map."
 sidebar:
   order: 1
+banner:
+  content: 'This page describes HAI-OS 1.3.13 and earlier. For HAI-OS 1.3.14 and later, see the <a href="/en/monitoring/data-explorer/">current version of this page</a>.'
 ---
 
 Welcome to this guide to the **Data-Explorer**, your HAI-P200-4G controller's native data visualisation tool. This tutorial shows you how to explore, analyse and compare the data collected by your Data-Plug through interactive, customisable charts.
@@ -31,13 +33,13 @@ Its main strengths:
 
 - **GPS tracks**: position variables collected over NMEA 0183 are drawn on a map, historically as well as live, synchronised with the charts.
 
-![](../../monitoring/data-explorer-1.png)
+![](../../../1-3-13/monitoring/data-explorer-1.png)
 
 ## Configuring the charts (series)
 
 To start visualising your data, you have to define which variables to display. Click the gear icon (**Settings**) at the top right of the interface to open the **Charts Configuration** panel.
 
-![](../../monitoring/data-explorer-2.png)
+![](../../../1-3-13/monitoring/data-explorer-2.png)
 
 1.  Click the **Add** button to add a new data series.
 
@@ -57,7 +59,7 @@ The Data-Explorer offers two operating modes, reachable through the main selecto
 
 This mode queries the Data-Plug's database to display past data.
 
-![](../../monitoring/data-explorer-3.png)
+![](../../../1-3-13/monitoring/data-explorer-3.png)
 
 - **Period**: choose a predefined time window (from 10 minutes to 6 months). The chart adjusts automatically.
 
@@ -69,7 +71,7 @@ This mode queries the Data-Plug's database to display past data.
 
 This mode connects straight to the MQTT broker to give you an ultra-fast, continuous refresh of your sensor values.
 
-![](../../monitoring/data-explorer-4.png)
+![](../../../1-3-13/monitoring/data-explorer-4.png)
 
 - **Window**: set the rolling duration shown on screen (the last minute, the last 10 minutes…). The chart scrolls by itself as new measurements arrive.
 
@@ -79,18 +81,18 @@ The Data-Explorer's visual behaviour follows directly from the **Category** you 
 
 - **Measure category**: shown as a classic smoothed line chart.
 
-- ![](../../monitoring/data-explorer-5.png)
+- ![](../../../1-3-13/monitoring/data-explorer-5.png)
 
 - **Counter category**: shown as a bar chart representing the consumption over the given interval, in Historical mode. (Note: in Live mode, the counter is shown as a real-time progression curve.)
 
-- ![](../../monitoring/data-explorer-6.png)
+- ![](../../../1-3-13/monitoring/data-explorer-6.png)
 
 - **State and Alarm categories**: shown as a step chart, ideal for seeing a machine's state changes.
 
-- ![](../../monitoring/data-explorer-7.png)
+- ![](../../../1-3-13/monitoring/data-explorer-7.png)
 
 - **Position category**: shown not in the chart but on a map, as a track joining the recorded points. See the _**Tracking a position on a map**_ section.
-- ![](../../monitoring/data-explorer-8.png)
+- ![](../../../1-3-13/monitoring/data-explorer-8.png)
 
 ## Tracking a position on a map
 
@@ -128,7 +130,7 @@ In the configuration panel (⚙️), you will find the aggregation section:
 
 - **Counter Aggregation Step**: sets the calculation step for your counters' consumption (per Hour, per Day…).
 
-![](../../monitoring/data-explorer-9.png)
+![](../../../1-3-13/monitoring/data-explorer-9.png)
 
 ## Exporting data (CSV)
 

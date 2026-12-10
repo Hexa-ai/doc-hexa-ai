@@ -3,13 +3,15 @@ title: "Store & Forward"
 description: "Local SQLite storage and MQTT relay to the cloud: topic structure, message format and recovery after an outage."
 sidebar:
   order: 1
+banner:
+  content: 'This page describes HAI-OS 1.3.13 and earlier. For HAI-OS 1.3.14 and later, see the <a href="/en/integration/store-and-forward/">current version of this page</a>.'
 ---
 
 The Data-Plug embeds a robust **Store & Forward** architecture. This twin capability guarantees data continuity: it **historises** the incoming information locally while being able to **relay** it to the cloud or to a central system.
 
 Clicking the **Configuration** button at the top of the Data-Plug page opens the management interface for both mechanisms.
 
-![](../../integration/store-and-forward-1.png)
+![](../../../1-3-13/integration/store-and-forward-1.png)
 
 ## 1. Local storage (Store): SQLite database
 

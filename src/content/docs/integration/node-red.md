@@ -1,132 +1,124 @@
 ---
 title: "Node-RED"
-description: "Installer le module Node-RED du Data-Plug et configurer le nœud DataPlug History : entrées, sorties et exécution en non-root."
+description: "Lire l'historique du Data-Plug dans Node-RED avec le nœud DataPlug History : installation, connexion à la box, réglages et format de sortie."
 sidebar:
-  order: 4
+  order: 6
 ---
 
-Si vous utilisez **Node-RED** (l'outil de programmation visuelle intégré à votre contrôleur) pour créer des automatismes, vous pourriez avoir besoin de consulter des données enregistrées dans le passé.
-
-Par défaut, Node-RED ne voit que les données "en temps réel". Ce module officiel Hexa-AI rajoute un nouveau composant (un _nœud_) dans Node-RED, appelé **DataPlug History**, qui permet d'aller interroger directement la base de données historique du contrôleur et d'en extraire des statistiques toutes prêtes (moyennes, minimum, maximum, etc.).
+Node-RED est disponible sur le HAI-P200-4G comme add-on. Le module Hexa-AI `@hexa-ai/node-red-contrib-hexa-ai-edge` y ajoute le nœud **DataPlug History**, qui lit l'historique du Data-Plug : valeurs brutes, dernière valeur, ou moyennes, minimums, maximums et différences de compteurs par minute, par heure ou par jour.
 
 ## Prérequis
 
-- Le contrôleur **HAI-P200-4G** avec HAI-OS.
+- Un HAI-P200-4G avec HAI-OS.
+- L'add-on Node-RED installé et démarré (voir [Add-ons](/system/add-ons/)).
+- Des variables historisées : leur réglage **History** n'est pas sur **Off** (voir [Historisation des données](/acquisition/history/)).
 
-- L'application **Node-RED** activée, depuis la page [Add-ons](/system/add-ons/) du contrôleur.
+## Installer le module
 
-- L'enregistrement des données activé dans le Data-Plug (Historization ON).
+1. Ouvrez Node-RED depuis la carte de l'add-on, dans **Add-ons**, ou à l'adresse `https://<adresse du boîtier>/nodered`.
+2. Ouvrez le menu principal (les trois barres, en haut à droite).
+3. Cliquez sur **Manage palette**.
+4. Ouvrez l'onglet **Install**.
+5. Recherchez `@hexa-ai/node-red-contrib-hexa-ai-edge`.
+6. Cliquez sur **Install** à côté du résultat.
 
-## Installation du module
+Le nœud jaune **DataPlug History** apparaît dans la palette de gauche, dans la catégorie **analysis**.
 
-Pour ajouter ce module à votre environnement Node-RED, c'est très simple :
+![Palette de Node-RED avec le nœud jaune DataPlug History dans la catégorie analysis](./node-red-1.png)
 
-1.  Ouvrez l'interface de **Node-RED** (depuis le menu _Add-__ons_ ou en tapant https://<ip-du-controleur>/nodered dans votre navigateur).
+Le module est conservé quand vous changez de version de Node-RED. Il est effacé si vous désinstallez l'add-on en supprimant ses données.
 
-2.  Cliquez sur le **Menu principal** (les trois barres horizontales en haut à droite).
-
-3.  Cliquez sur **Manage palette** (Gérer la palette).
-
-4.  Allez dans l'onglet **Install** (Installer).
-
-5.  Dans la barre de recherche, tapez : @hexa-ai/node-red-contrib-hexa-ai-edge
-
-6.  Cliquez sur le bouton **Install** à côté du résultat.
-
-:::tip
-**Ce que devient le module ensuite.** Il est enregistré dans les données de l'add-on Node-RED : changer la version de Node-RED depuis sa carte le conserve, vos flux et vos modules sont retrouvés au redémarrage. En revanche, désinstaller l'add-on **en cochant la suppression des données** efface le module comme le reste — il faudra le réinstaller.
+:::caution
+Utilisez la version 2.0.0 du module ou une version plus récente. Les versions 1.x lisent l'ancienne base de l'historique, qui n'est plus alimentée par le Data-Plug : elles ne renvoient que des données anciennes.
 :::
 
-![](./node-red-1.png)
+## Connecter le nœud à l'historique
 
-:::tip
-**Astuce :** Une fois installé, vous verrez apparaître un nouveau nœud jaune nommé DataPlug History (avec une petite icône de base de données) dans le panneau de gauche de Node-RED, sous la catégorie _Analysis_.
-:::
+Le nœud lit l'historique par l'API locale du boîtier. Cette API n'accepte que les appels venus du boîtier lui-même et demande un jeton.
 
-## À quoi sert le nœud DataPlug History ?
+1. Récupérez le jeton de l'API d'historique du boîtier.
+   <!-- À VÉRIFIER : aucun écran de HAI-OS ne permet aujourd'hui de régler ou d'afficher ce jeton (history_api.token) -->
+2. Ouvrez le nœud **DataPlug History** par un double-clic.
+3. **Source** : laissez **Auto (API de la box, sinon ancienne base SQLite)**.
+4. **API URL** : laissez `http://127.0.0.1:7070`.
+5. **API token** : collez le jeton.
+6. **SQLite** : laissez `/database/data_storage.db`. Ce chemin ne sert qu'à lire l'ancienne base.
+7. Cliquez sur **Done**, puis sur **Deploy**.
 
-Ce nœud va chercher les données dans les archives du contrôleur de façon intelligente :
+Sans jeton, le nœud lit l'ancienne base et affiche un avertissement dans le panneau de débogage : les données récentes n'y sont pas.
 
-- **Transparence des partitions :** Les données étant classées par mois dans la mémoire, le nœud cherche tout seul dans les bons "tiroirs" selon la date demandée.
+## Régler le nœud
 
-- **Enrichissement automatique :** Il ne ramène pas juste des chiffres bruts. Il rattache automatiquement les métadonnées (unités de mesure, description, catégorie) depuis la configuration de votre Data-Plug.
+**1\. Name** — nom affiché sur le schéma.
 
-- **Calculs intégrés :** Vous pouvez lui demander de calculer directement des moyennes par heure, des minimums par minute, ou des différences (très utile pour des compteurs d'énergie !).
+**2\. Channels** — noms des variables, séparés par des virgules. Le nom seul (`Temp1`) et le nom complet avec l'équipement (`Four.Temp1`) sont acceptés.
 
-## Configurer le nœud
+**3\. Time Range** — période lue : de **Last 15 minutes** à **Last 30 days**, ou **Use input message (msg.payload.from/to)** pour la recevoir du message d'entrée.
 
-Faites glisser le nœud DataPlug History dans votre espace de travail et double-cliquez dessus pour le configurer. Voici les réglages disponibles :
+**4\. Aggregation** — calcul par intervalle : **Average**, **Minimum**, **Maximum** ou **Difference (Counters)**. Sans effet avec **Last Value Only** ou **None (Raw Data)**.
 
-- **Name (Nom)** : Pour donner un nom clair à votre nœud sur le schéma.
+**5\. Interval** — **Per Minute**, **Per Hour**, **Per Day**, **Last Value Only** ou **None (Raw Data)**. Les intervalles sont découpés en heure UTC.
 
-- **Channels (Canaux)** : Le ou les noms exacts des variables que vous voulez interroger (ex: Temperature\_Cuve). Pour en demander plusieurs, séparez-les par des virgules.
+**6\. Category** — filtre par catégorie : **None**, **Measure**, **State**, **Counter** ou **Alarm**. Il s'ajoute à **Channels**.
 
-- **Time Range (Période)** : la fenêtre à analyser — Last 15 minutes, Last hour, Last 6 hours, Last 12 hours, Last 24 hours, Last 2 days, Last 7 days, Last 30 days. La première entrée de la liste, **Use input message (msg.payload.from/to)**, laisse le flux décider (voir _Entrée dynamique_).
-- **Aggregation (Calcul)** : l'opération appliquée à l'intérieur de chaque intervalle — Average, Minimum, Maximum, ou Difference (Counters). Ce réglage **n'a d'effet que si Interval vaut Per Minute, Per Hour ou Per Day**. Il est ignoré pour None (Raw Data) et Last Value Only. Difference (Counters) calcule l'écart entre la plus grande et la plus petite valeur de l'intervalle. C'est exactement la consommation d'un compteur qui ne fait que monter ; si le compteur est remis à zéro ou repasse à 0 en cours d'intervalle, le résultat est l'amplitude, pas la consommation.
-- **Interval (Intervalle)** : le pas de regroupement — Per Minute, Per Hour, Per Day. Les groupes sont découpés en **UTC** : une journée va de 00:00 à 24:00 UTC, ce qui décale d'une ou deux heures par rapport à l'heure locale. L'horodatage renvoyé pour un groupe est celui de son premier point. Choisissez None (Raw Data) pour obtenir tous les points enregistrés, sans regroupement, ou Last Value Only pour la seule dernière valeur connue de chaque variable dans la période.
-- **Category** : restreint la recherche à un type de variable — Measure, State, Counter ou Alarm. Combinée au champ _Channels_, elle agit comme un **filtre** : une variable listée dans _Channels_ mais qui n'appartient pas à la catégorie choisie ne remonte pas. Laissée sur None, seul _Channels_ compte. À l'inverse, _Category_ seule, _Channels_ vide, interroge toutes les variables de cette catégorie. Si les deux sont vides, le nœud n'émet aucun message et signale « Aucun channel ou catégorie spécifié ».
+Si ni **Channels** ni **Category** n'est renseigné, le nœud n'envoie rien et affiche « Aucun channel ou catégorie spécifié. ».
 
-## Entrées et Sorties
+### Piloter le nœud par le message d'entrée
 
-Le nœud s'active dès qu'il reçoit un message (un "tic") sur son entrée, et recrache le résultat sur sa sortie.
+Le message d'entrée peut fournir :
 
-### Entrée dynamique (Optionnel)
+| Champ | Contenu |
+|---|---|
+| `msg.payload.channels` | Liste de variables, ex : `["Temp1", "Pression2"]`. Elle s'ajoute à **Channels**. |
+| `msg.payload.from` | Début de la période, en millisecondes depuis le 1er janvier 1970. |
+| `msg.payload.to` | Fin de la période, en millisecondes. |
 
-Si vous souhaitez que Node-RED décide lui-même de la période à interroger (plutôt que d'utiliser la configuration fixe du nœud), vous pouvez lui envoyer un objet msg.payload structuré ainsi :
+Quand `from` et `to` sont tous deux fournis, ils remplacent **Time Range**. Avec **Use input message** sans ces deux dates, le nœud lit la dernière heure.
 
-- msg.payload.channels : Un tableau avec les noms des variables (ex: \["Temp1", "Pression2"\]).
+## Lire la sortie
 
-- msg.payload.from : La date de début (en millisecondes depuis 1970 - _timestamp_).
+Le nœud envoie un objet avec une entrée par variable :
 
-- msg.payload.to : La date de fin (en millisecondes).
-
-:::tip
-**Deux précisions :**
-
-- Envoyer msg.payload.from et msg.payload.to l'emporte sur la période configurée, quelle qu'elle soit — il n'est pas obligatoire de choisir « Use input message ». En revanche, choisir « Use input message » sans fournir les deux dates fait retomber le nœud sur **la dernière heure**, sans avertissement.
-- Le champ _Channels_ et msg.payload.channels s'additionnent : les variables des deux sources sont interrogées. Pour piloter entièrement la liste depuis le flux, laissez le champ _Channels_ vide.
-:::
-
-### Comment lire min, max et avg
-
-Ces trois valeurs sont calculées sur les points que le nœud renvoie, c'est-à-dire **après agrégation**. Avec Interval = Per Hour et Aggregation = Average, min est la plus petite des moyennes horaires, et avg la moyenne de ces moyennes — pas le minimum ni la moyenne de la donnée brute.
-
-Pour obtenir les vrais extrêmes de la période, réglez Interval sur None (Raw Data) : le nœud parcourt alors tous les points enregistrés, et min / max sont ceux de la mesure elle-même.
-
-### Structure de la Sortie
-
-Une fois la recherche terminée en base de données, le nœud sort un message. Le msg.payload contiendra un objet JavaScript où chaque variable demandée possède son propre résumé :
-
-JSON
-
-```
+```json
 {
-  "Temperature_Cuve": {
-    "min": 15.2,
-    "max": 24.8,
-    "avg": 19.5,
-    "unit": "°C",
-    "description": "Température principale de la cuve de brassage",
-    "category": "measure",
-    "start_time": "2026-04-27 08:00:00 UTC",
-    "end_time": "2026-04-28 08:00:00 UTC",
+  "Four.Temp1": {
+    "min": 15.2, "max": 24.8, "avg": 19.5,
+    "unit": "°C", "description": "Température de la cuve", "category": "measure",
+    "start_time": "2026-04-27 08:00:00 UTC", "end_time": "2026-04-28 08:00:00 UTC",
     "records": [
-      { "ts": 1745678000000, "value": 15.2 },
-      { "ts": 1745681600000, "value": 16.1 }
-      // ... suite des points générés selon l'intervalle choisi
+      { "ts": 1745740800000, "value": 15.2 },
+      { "ts": 1745744400000, "value": 16.1 }
     ]
   }
 }
 ```
 
-Le nœud émet toujours un message, même sans résultat : msg.payload vaut alors un objet vide {}. Prévoyez ce cas dans votre flux plutôt que d'attendre une erreur.
+| Champ | Contenu |
+|---|---|
+| `min`, `max`, `avg` | Minimum, maximum et moyenne des valeurs de `records`. |
+| `unit`, `description`, `category` | Repris des réglages de la variable dans le Data-Plug. |
+| `start_time`, `end_time` | Dates de la première et de la dernière valeur, en UTC. |
+| `records` | Les valeurs, une par intervalle, avec leur date (`ts`, en millisecondes). |
 
-Seules les valeurs **numériques** sont remontées : une variable de type texte apparaît sans valeur exploitable.
+Si aucune donnée n'est trouvée, `msg.payload` vaut `{}`.
 
-Vous pouvez ensuite utiliser facilement ce résultat dans le reste de votre flux Node-RED (pour l'afficher dans un dashboard, l'envoyer sur un autre système, déclencher une alerte, etc.).
+![Flux Node-RED : un nœud inject, le nœud DataPlug History et un nœud debug qui affiche la sortie](./node-red-2.png)
 
-![](./node-red-2.png)
+## Échanger des valeurs en direct
 
-## Le passage de Node-RED en non-root
+Le nœud **DataPlug History** lit l'historique. Pour les valeurs en direct :
 
-La 1.3.8 fait tourner Node-RED en utilisateur ordinaire, ce qui casse deux usages : un flux ne peut plus **écouter** sur un port inférieur à 1024 (un serveur Modbus/TCP sur 502 doit passer en 1502. Interroger un équipement sur le port 502 n'est pas concerné), et les nœuds exec ne sont plus administrateur.
+- **Lire** : abonnez un nœud **mqtt in** au broker local du boîtier (voir [API MQTT](/integration/mqtt-api/)).
+- **Écrire** : connectez Node-RED au serveur OPC UA ou Modbus TCP du boîtier (voir [Serveurs Modbus TCP et OPC UA](/acquisition/servers/)). Le Data-Plug ne reçoit pas d'écriture par MQTT.
+
+## Ports réservés
+
+Node-RED ne tourne pas avec les droits administrateur. Un flux ne peut donc pas ouvrir un port inférieur à 1024 en écoute : un serveur Modbus TCP créé dans Node-RED doit écouter sur un autre port, par exemple `1502`, au lieu de `502`. Interroger un équipement sur son port `502` reste possible. Les nœuds **exec** ne s'exécutent pas non plus en administrateur.
+
+## Dépannage
+
+**Avertissement « Aucun jeton d'API configuré ».** Le nœud lit l'ancienne base : renseignez **API token**.
+
+**Erreur « API historique : … (vérifiez le jeton du nœud et history_api.token de la box) ».** Le jeton saisi est refusé : vérifiez-le.
+
+**La sortie vaut `{}`.** Aucune donnée n'a été trouvée : vérifiez le nom des variables dans **Channels**, leur réglage **History**, et la période.
