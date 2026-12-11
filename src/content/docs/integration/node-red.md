@@ -1,115 +1,104 @@
 ---
 title: "Node-RED"
-description: "Lire l'historique du Data-Plug dans Node-RED avec le nœud DataPlug History : installation, connexion à la box, réglages et format de sortie."
+description: "Relier les flux Node-RED du HAI-P200-4G au Data-Plug : valeurs en direct par MQTT, historique par l'API HTTP v1 et écriture par les serveurs du boîtier."
 sidebar:
   order: 6
 ---
 
-Node-RED est disponible sur le HAI-P200-4G comme add-on. Le module Hexa-AI `@hexa-ai/node-red-contrib-hexa-ai-edge` y ajoute le nœud **DataPlug History**, qui lit l'historique du Data-Plug : valeurs brutes, dernière valeur, ou moyennes, minimums, maximums et différences de compteurs par minute, par heure ou par jour.
+Node-RED est disponible sur le HAI-P200-4G comme add-on. Vos flux y échangent des données avec le Data-Plug par trois chemins : le broker MQTT local pour les valeurs en direct, l'API HTTP v1 pour l'historique, et les serveurs Modbus TCP ou OPC UA du boîtier pour écrire une variable.
 
 ## Prérequis
 
 - Un HAI-P200-4G avec HAI-OS.
 - L'add-on Node-RED installé et démarré (voir [Add-ons](/system/add-ons/)).
-- Des variables historisées : leur réglage **History** n'est pas sur **Off** (voir [Historisation des données](/acquisition/history/)).
 
-## Installer le module
+Ouvrez Node-RED depuis la carte de l'add-on, dans **Add-ons**, ou à l'adresse `https://<adresse du boîtier>/nodered`.
 
-1. Ouvrez Node-RED depuis la carte de l'add-on, dans **Add-ons**, ou à l'adresse `https://<adresse du boîtier>/nodered`.
-2. Ouvrez le menu principal (les trois barres, en haut à droite).
-3. Cliquez sur **Manage palette**.
-4. Ouvrez l'onglet **Install**.
-5. Recherchez `@hexa-ai/node-red-contrib-hexa-ai-edge`.
-6. Cliquez sur **Install** à côté du résultat.
+## Choisir le bon chemin
 
-Le nœud jaune **DataPlug History** apparaît dans la palette de gauche, dans la catégorie **analysis**.
+| Besoin | Chemin | Détail |
+|---|---|---|
+| Lire les valeurs en direct | Broker MQTT local, topics `hai/<boîtier>/dev/…` | [API MQTT](/integration/mqtt-api/) |
+| Lire l'historique | API HTTP v1, route `/api/v1/history`, avec une clé d'API | Ci-dessous |
+| Écrire une variable | Serveur OPC UA ou Modbus TCP du boîtier | [Serveurs Modbus TCP et OPC UA](/acquisition/servers/) |
 
-![Palette de Node-RED avec le nœud jaune DataPlug History dans la catégorie analysis](./node-red-1.png)
-
-Le module est conservé quand vous changez de version de Node-RED. Il est effacé si vous désinstallez l'add-on en supprimant ses données.
+Le Data-Plug ne reçoit pas d'écriture par le broker MQTT : pour écrire, passez par les serveurs du boîtier.
 
 :::caution
-Utilisez la version 2.0.0 du module ou une version plus récente. Les versions 1.x lisent l'ancienne base de l'historique, qui n'est plus alimentée par le Data-Plug : elles ne renvoient que des données anciennes.
+Le module `@hexa-ai/node-red-contrib-hexa-ai-edge` et son nœud **DataPlug History** ne sont plus maintenus. Ce nœud lit l'ancienne base de l'historique, qui n'est plus alimentée par le Data-Plug : il ne renvoie que des données anciennes. Remplacez-le par une requête à l'API HTTP v1, décrite ci-dessous.
 :::
 
-## Connecter le nœud à l'historique
+## Lire l'historique avec l'API HTTP v1
 
-Le nœud lit l'historique par l'API locale du boîtier. Cette API n'accepte que les appels venus du boîtier lui-même et demande un jeton.
+L'API HTTP v1 du boîtier donne accès en lecture aux variables, aux valeurs courantes, à l'historique, aux alarmes et aux lots. Chaque requête doit porter une clé d'API.
 
-1. Récupérez le jeton de l'API d'historique du boîtier.
-   <!-- À VÉRIFIER : aucun écran de HAI-OS ne permet aujourd'hui de régler ou d'afficher ce jeton (history_api.token) -->
-2. Ouvrez le nœud **DataPlug History** par un double-clic.
-3. **Source** : laissez **Auto (API de la box, sinon ancienne base SQLite)**.
-4. **API URL** : laissez `http://127.0.0.1:7070`.
-5. **API token** : collez le jeton.
-6. **SQLite** : laissez `/database/data_storage.db`. Ce chemin ne sert qu'à lire l'ancienne base.
-7. Cliquez sur **Done**, puis sur **Deploy**.
+### Créer une clé d'API
 
-Sans jeton, le nœud lit l'ancienne base et affiche un avertissement dans le panneau de débogage : les données récentes n'y sont pas.
+1. Ouvrez **Security > Audit & Logs**, section **API keys**.
+2. Renseignez **Name (e.g. Ignition workshop)**, par exemple `Node-RED`.
+3. Choisissez le **Right** **Read**. **Read + lot attachments** n'est utile que pour déposer des pièces jointes sur des lots.
+4. Renseignez **Expires on (optional)** si la clé doit expirer.
+5. Cliquez sur **Create key**, puis sur **Copy**.
+6. Cliquez sur **I have copied the key**.
 
-## Régler le nœud
+La clé n'est affichée qu'une fois : le boîtier n'en garde qu'une empreinte. Une clé perdue se remplace par une nouvelle. **Revoke** coupe immédiatement une clé ; la liste **Recent accesses** montre les derniers appels reçus.
 
-**1\. Name** — nom affiché sur le schéma.
+### Interroger l'historique
 
-**2\. Channels** — noms des variables, séparés par des virgules. Le nom seul (`Temp1`) et le nom complet avec l'équipement (`Four.Temp1`) sont acceptés.
+Envoyez une requête GET avec l'en-tête `Authorization: Bearer <clé>`. Depuis Node-RED, qui tourne sur le boîtier, l'adresse est `https://127.0.0.1` :
 
-**3\. Time Range** — période lue : de **Last 15 minutes** à **Last 30 days**, ou **Use input message (msg.payload.from/to)** pour la recevoir du message d'entrée.
+```text
+GET https://127.0.0.1/api/v1/history?vars=Four.Temp1,Four.Pression&from=2026-12-01T00:00:00&to=2026-12-02T00:00:00&step=15m&agg=avg
+Authorization: Bearer <clé>
+```
 
-**4\. Aggregation** — calcul par intervalle : **Average**, **Minimum**, **Maximum** ou **Difference (Counters)**. Sans effet avec **Last Value Only** ou **None (Raw Data)**.
-
-**5\. Interval** — **Per Minute**, **Per Hour**, **Per Day**, **Last Value Only** ou **None (Raw Data)**. Les intervalles sont découpés en heure UTC.
-
-**6\. Category** — filtre par catégorie : **None**, **Measure**, **State**, **Counter** ou **Alarm**. Il s'ajoute à **Channels**.
-
-Si ni **Channels** ni **Category** n'est renseigné, le nœud n'envoie rien et affiche « Aucun channel ou catégorie spécifié. ».
-
-### Piloter le nœud par le message d'entrée
-
-Le message d'entrée peut fournir :
-
-| Champ | Contenu |
+| Paramètre | Contenu |
 |---|---|
-| `msg.payload.channels` | Liste de variables, ex : `["Temp1", "Pression2"]`. Elle s'ajoute à **Channels**. |
-| `msg.payload.from` | Début de la période, en millisecondes depuis le 1er janvier 1970. |
-| `msg.payload.to` | Fin de la période, en millisecondes. |
+| `vars` | Noms des variables, séparés par des virgules. 50 au plus. Obligatoire. |
+| `from`, `to` | Début et fin, en ISO 8601 ou en millisecondes depuis le 1er janvier 1970. Une date sans décalage horaire est lue à l'heure locale du boîtier. Par défaut : les dernières 24 heures. |
+| `step` | Pas de calcul : `auto` (par défaut), `raw`, `1s`, `1m`, `5m`, `1h`, `1d`, `1w` ou `1M`. `raw` est limité à 2 heures ; un pas trop fin est élargi. |
+| `agg` | Calcul par pas pour les mesures : `avg` (par défaut), `min`, `max` ou `last`. Les compteurs donnent toujours l'augmentation par pas. |
+| `max_points` | Nombre maximal de points par variable, de 10 à 20 000, par défaut 4 000. |
 
-Quand `from` et `to` sont tous deux fournis, ils remplacent **Time Range**. Avec **Use input message** sans ces deux dates, le nœud lit la dernière heure.
+Dans Node-RED, envoyez cette requête avec un nœud **http request**. Le certificat HTTPS du boîtier est auto-signé : la connexion doit l'accepter.
 
-## Lire la sortie
+<!-- À VÉRIFIER : réglages exacts du nœud http request de Node-RED (en-tête, configuration TLS sans vérification du certificat) — non testés sur le boîtier -->
 
-Le nœud envoie un objet avec une entrée par variable :
+### Lire la réponse
+
+La réponse est un objet JSON :
 
 ```json
 {
-  "Four.Temp1": {
-    "min": 15.2, "max": 24.8, "avg": 19.5,
-    "unit": "°C", "description": "Température de la cuve", "category": "measure",
-    "start_time": "2026-04-27 08:00:00 UTC", "end_time": "2026-04-28 08:00:00 UTC",
-    "records": [
-      { "ts": 1745740800000, "value": 15.2 },
-      { "ts": 1745744400000, "value": 16.1 }
-    ]
-  }
+  "ok": true,
+  "tz": "Europe/Paris",
+  "step": "15m",
+  "series": [
+    {
+      "name": "Four.Temp1",
+      "unit": "°C",
+      "category": "measure",
+      "count": 96,
+      "downsampled": false,
+      "points": [[1764543600000, 182.4], [1764544500000, 183.1]]
+    }
+  ],
+  "unknown": [],
+  "skipped": []
 }
 ```
 
 | Champ | Contenu |
 |---|---|
-| `min`, `max`, `avg` | Minimum, maximum et moyenne des valeurs de `records`. |
-| `unit`, `description`, `category` | Repris des réglages de la variable dans le Data-Plug. |
-| `start_time`, `end_time` | Dates de la première et de la dernière valeur, en UTC. |
-| `records` | Les valeurs, une par intervalle, avec leur date (`ts`, en millisecondes). |
+| `step` | Le pas réellement utilisé, qui peut être plus large que celui demandé. |
+| `series` | Une entrée par variable : unité, catégorie, nombre de points et `points`, des couples `[date en millisecondes, valeur]`. |
+| `downsampled` | `true` si la série a été réduite pour respecter `max_points`. |
+| `unknown` | Les noms de variables inconnus. |
+| `skipped` | Les variables texte ou date, qui ne sont pas renvoyées par cette route. |
 
-Si aucune donnée n'est trouvée, `msg.payload` vaut `{}`.
+Les états et les alarmes sont renvoyés comme des points de changement.
 
-![Flux Node-RED : un nœud inject, le nœud DataPlug History et un nœud debug qui affiche la sortie](./node-red-2.png)
-
-## Échanger des valeurs en direct
-
-Le nœud **DataPlug History** lit l'historique. Pour les valeurs en direct :
-
-- **Lire** : abonnez un nœud **mqtt in** au broker local du boîtier (voir [API MQTT](/integration/mqtt-api/)).
-- **Écrire** : connectez Node-RED au serveur OPC UA ou Modbus TCP du boîtier (voir [Serveurs Modbus TCP et OPC UA](/acquisition/servers/)). Le Data-Plug ne reçoit pas d'écriture par MQTT.
+La documentation complète de l'API, avec toutes ses routes, s'ouvre sur le boîtier à l'adresse `https://<adresse du boîtier>/api/v1/docs`, ou par le lien **API documentation (OpenAPI)** de la section **API keys**. La liste des noms de variables s'obtient avec la route `/api/v1/variables`.
 
 ## Ports réservés
 
@@ -117,8 +106,12 @@ Node-RED ne tourne pas avec les droits administrateur. Un flux ne peut donc pas 
 
 ## Dépannage
 
-**Avertissement « Aucun jeton d'API configuré ».** Le nœud lit l'ancienne base : renseignez **API token**.
+**Erreur 401.** La clé est absente, inconnue, révoquée ou expirée (`missing_key`, `invalid_key`, `revoked_key`, `expired_key`). Vérifiez l'en-tête `Authorization: Bearer <clé>`, ou créez une nouvelle clé.
 
-**Erreur « API historique : … (vérifiez le jeton du nœud et history_api.token de la box) ».** Le jeton saisi est refusé : vérifiez-le.
+**Erreur 429.** Une clé est limitée à 120 requêtes par minute. Espacez les requêtes du flux.
 
-**La sortie vaut `{}`.** Aucune donnée n'a été trouvée : vérifiez le nom des variables dans **Channels**, leur réglage **History**, et la période.
+**Erreur 400 `too_many_vars`.** La requête demande plus de 50 variables : découpez-la.
+
+**Une variable manque dans `series`.** Son nom figure dans `unknown` : vérifiez-le avec la route `/api/v1/variables`. S'il figure dans `skipped`, c'est une variable texte ou date. Vérifiez aussi que son réglage **History** n'est pas sur **Off** (voir [Historisation des données](/acquisition/history/)).
+
+**Un flux abonné à `data/all/#` ne reçoit plus rien.** Ces topics ne sont plus publiés : voir [API MQTT](/integration/mqtt-api/).

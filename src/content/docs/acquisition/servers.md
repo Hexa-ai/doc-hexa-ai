@@ -15,7 +15,7 @@ Le HAI-P200-4G peut mettre les variables du Data-Plug à disposition de vos supe
 
 ## Ouvrir les réglages des serveurs
 
-Dans **Data & Monitoring > Data-Plug**, cliquez sur **Servers** (ou **More > Servers** sur un écran étroit). La fenêtre comporte six onglets :
+Dans **Data & Monitoring > Data-Plug**, cliquez sur **Servers** (ou **More > Servers** sur un écran étroit). La fenêtre comporte cinq onglets :
 
 | Onglet | Contenu |
 |---|---|
@@ -23,7 +23,6 @@ Dans **Data & Monitoring > Data-Plug**, cliquez sur **Servers** (ou **More > Ser
 | **OPC-UA** | Serveur OPC UA, sécurité, comptes et choix des variables exposées. |
 | **MQTT JSON** | Sortie vers un serveur MQTT (voir [MQTT JSON](/integration/mqtt-json/)). |
 | **Sparkplug B** | Sortie Sparkplug B (voir [Sparkplug B](/integration/sparkplug-b/)). |
-| **Exchange table** | Adresses Modbus de chaque variable exposée. |
 | **Status** | État des serveurs : écoute, clients connectés, requêtes, erreurs. |
 
 Les réglages de cette fenêtre s'enregistrent avec son propre bouton **Save** : le message **Saved and applied.** confirme qu'ils sont appliqués.
@@ -132,15 +131,15 @@ Avec **Quality / status register block**, chaque variable exposée a un registre
 
 ## Table d'échange Modbus
 
-L'onglet **Exchange table** liste l'adresse de chaque variable exposée : **Equipment**, **Point**, **Address (0-based)**, **Notation**, **Words**, accès et **Word order**. C'est la table à transmettre à l'intégrateur du superviseur.
+Dans l'onglet **Modbus TCP**, cliquez sur **Modbus exchange table**. La table liste l'adresse de chaque variable exposée : **Equipment**, **Point**, **Address (0-based)**, **Notation**, **Words**, accès et **Word order**. C'est la table à transmettre à l'intégrateur du superviseur.
 
-![Onglet Exchange table : adresses des variables exposées, notation, nombre de mots, boutons CSV, Print, Import CSV et Reorganize](./servers-2.png)
+![Table d'échange Modbus : adresses des variables exposées, notation, nombre de mots, boutons CSV, Print, Import CSV et Reorganize](./servers-2.png)
 
 **Les adresses sont stables** : ajouter ou retirer une variable ne déplace jamais les autres. Une variable retirée garde sa place réservée et la retrouve si elle revient.
 
 Pour imposer une adresse, saisissez-la dans la colonne **Address** : elle est fixée (cadenas) et prioritaire, les autres variables sont placées autour. **release** la rend à nouveau automatique. Deux adresses fixées qui se chevauchent sont signalées, et l'enregistrement est refusé tant que le conflit n'est pas corrigé.
 
-Les boutons de l'onglet :
+**← Back** ramène à l'onglet d'où vous venez. Les boutons de la table :
 
 - **CSV** télécharge la table ; **Print** ouvre une version imprimable (autorisez les fenêtres pop-up) ;
 - **Import CSV** recharge une table exportée : un aperçu liste les adresses modifiées, fixées, inchangées ou inconnues avant **Apply**. **Fix every address from the file** fige toutes les adresses du fichier, pour restaurer une table après une réorganisation ;

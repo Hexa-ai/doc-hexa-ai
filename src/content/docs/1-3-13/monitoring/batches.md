@@ -35,7 +35,7 @@ Pour que la page Batches se peuple, vous devez d'abord indiquer au système quel
 
 3.  Cochez la case **Batch ID** située sur la ligne de cette variable. _(Note : une seule variable peut être définie comme Batch ID sur l'ensemble du contrôleur. Cochez cette case sur une nouvelle variable la désactivera sur la précédente)._
 
-![](../../monitoring/batches-1.png)
+![](./batches-1.png)
 
 ## Interface et Suivi des Lots
 
@@ -49,7 +49,7 @@ Une fois configurée, la page Batches affiche un tableau de bord listant les lot
 
 - **Le bouton Éditer (✏️)** : À côté du nom du lot, un petit crayon vous permet de renommer manuellement un lot pour faciliter son identification ultérieure (ex: nommer un cycle booléen "Production Matin").
 
-![](../../monitoring/batches-2.png)
+![](./batches-2.png)
 
 ## Analyse d'un Lot dans le Data-Explorer
 
@@ -61,7 +61,7 @@ La force du module Batches réside dans son intégration totale avec l'outil d'a
 
 - Un indicateur "🔒 Time range locked on batch" apparaîtra pour vous confirmer que vous analysez les données spécifiques de ce cycle de production.
 
-![](../../monitoring/batches-3.png)
+![](./batches-3.png)
 
 ## Génération et Consultation des Rapports (PDF)
 
@@ -71,7 +71,7 @@ Si vous avez activé les rapports de lots dans la configuration du système (via
 
 - **Bouton Rafraîchir (🔄)** : Si le rapport n'a pas été généré, ou si vous souhaitez le recréer après avoir ajouté de nouvelles courbes à votre configuration, cliquez sur ce bouton pour forcer (re)génération manuelle du rapport.
 
-![](../../monitoring/batches-4.png)
+![](./batches-4.png)
 
 ## Mode Invité (Guest Access)
 
@@ -83,4 +83,4 @@ Tout comme les Alarmes et le Data-Explorer, la page Batches est compatible avec 
 
 3.  Depuis la page de connexion, le bouton **← Guest Access** permettra d'accéder au module Batches en toute sécurité.
 
-![](../../monitoring/batches-5.png)
+![](./batches-5.png)

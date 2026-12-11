@@ -18,7 +18,7 @@ Ouvrez **Data & Monitoring > Data-Explorer**. La barre du haut regroupe le mode,
 
 <figure class="wide">
 
-![Data-Explorer en mode Historical : barre du haut avec le mode, la période et les boutons Save et Export CSV, panneau Curves avec trois variables, courbes sur 24 heures](./data-explorer-1.png)
+![Data-Explorer en mode Historical : barre du haut avec le mode, la période et les boutons Save et Export CSV, panneau Curves avec deux variables sur deux axes, courbes sur 1 heure](./data-explorer-1.png)
 
 </figure>
 
@@ -63,6 +63,8 @@ Le Data-Explorer choisit le tracé selon la catégorie de la variable :
 | État, alarme | Graphique en escalier, chaque variable sur sa propre bande |
 | Compteur | Total par intervalle, en barres |
 | Position | Tracé du parcours, sous le graphique, avec le point de départ et le point d'arrivée |
+
+Une variable booléenne est toujours tracée en escalier 0/1, quelle que soit sa catégorie.
 
 ### Lignes de seuil
 

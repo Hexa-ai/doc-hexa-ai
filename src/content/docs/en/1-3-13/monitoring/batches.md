@@ -35,7 +35,7 @@ Before the Batches page can fill up, you have to tell the system which variable 
 
 3.  Tick the **Batch ID** box on that variable's row. _(Note: only one variable can be defined as the Batch ID on the whole controller. Ticking this box on a new variable clears it on the previous one.)_
 
-![](../../../monitoring/batches-1.png)
+![](../../../1-3-13/monitoring/batches-1.png)
 
 ## Interface and batch tracking
 
@@ -49,7 +49,7 @@ Once configured, the Batches page shows a dashboard listing the batches of the l
 
 - **The edit button (✏️)**: next to the batch name, a small pencil lets you rename a batch by hand to make it easier to identify later (for example, naming a boolean cycle "Morning production").
 
-![](../../../monitoring/batches-2.png)
+![](../../../1-3-13/monitoring/batches-2.png)
 
 ## Analysing a batch in the Data-Explorer
 
@@ -61,7 +61,7 @@ The strength of the Batches module lies in how tightly it integrates with the ch
 
 - A "🔒 Time range locked on batch" indicator confirms that you are looking at the data for that specific production cycle.
 
-![](../../../monitoring/batches-3.png)
+![](../../../1-3-13/monitoring/batches-3.png)
 
 ## Generating and consulting reports (PDF)
 
@@ -71,7 +71,7 @@ If you have enabled batch reports in the system configuration (through the _Noti
 
 - **Refresh button (🔄)**: if the report has not been generated, or if you want to recreate it after adding new curves to your configuration, click this button to force a manual (re)generation.
 
-![](../../../monitoring/batches-4.png)
+![](../../../1-3-13/monitoring/batches-4.png)
 
 ## Guest access
 
@@ -83,4 +83,4 @@ Like the Alarms and Data-Explorer pages, the Batches page works in open-access m
 
 3.  From the login page, the **← Guest Access** button then gives safe access to the Batches module.
 
-![](../../../monitoring/batches-5.png)
+![](../../../1-3-13/monitoring/batches-5.png)

@@ -101,17 +101,16 @@ Pour un essai ou une mise en service, vous pouvez imposer une valeur à la main 
 
 1. Cliquez sur **Go online**.
 2. Dans la colonne **Value**, cliquez sur l'icône crayon **Write or force the value** de la variable.
-3. Choisissez :
+3. Saisissez la valeur : un interrupteur pour un booléen, un champ pour un nombre.
+4. Cliquez sur :
    - **Write** : la valeur est envoyée une fois ; la logique peut la réécrire au cycle suivant ;
-   - **Force** : la valeur est maintenue, la logique ne peut plus la changer, jusqu'à la libération.
-4. Pour un forçage, choisissez la **Duration** : **Until released** (par défaut), 1, 10, 30 ou 60 minutes.
-5. Confirmez.
+   - **Force** : la valeur est maintenue, la logique ne peut plus la changer, jusqu'à la libération. Confirmez avec **Confirm force**.
 
-Le forçage s'impose à tous les lecteurs de la variable et il est enregistré à votre nom. Sans durée, il reste actif tant que la page est ouverte ; le moteur le libère au plus tard 60 minutes après sa fermeture.
+Le forçage s'impose à tous les lecteurs de la variable et il est enregistré à votre nom. Il reste actif tant que la page est ouverte ; le moteur le libère au plus tard 60 minutes après sa fermeture. Pour libérer une variable forcée, rouvrez la même fenêtre et cliquez sur **Release**.
 
 Le badge **n forced** de la ligne de boutons indique le nombre de valeurs forcées. Cliquez dessus pour voir la liste, libérer une valeur (**Release**) ou toutes (**Release all**).
 
-![Fenêtre de forçage d'une variable : choix Write ou Force, valeur, durée et bouton de confirmation](./logic-2.png)
+![Fenêtre d'écriture d'une variable booléenne en mode Go online : interrupteur de valeur et boutons Write et Force](./logic-2.png)
 
 Une valeur texte ne peut pas être forcée, ni une variable écrite par la logique depuis l'onglet **Variables**. Le boîtier accepte au plus 32 valeurs forcées en même temps.
 
@@ -162,7 +161,7 @@ Toutes les variables d'une liste de variables globales (GVL) sont publiées auto
 
 Le bouton **Online** affiche les valeurs lues dans le boîtier, environ quatre fois par seconde, directement dans le Ladder ou le texte du programme. L'édition est alors verrouillée : repassez en **Offline** pour modifier.
 
-En ligne, double-cliquez sur une valeur (ou faites un clic droit) pour l'écrire ou la forcer, comme dans l'onglet **Variables**. Le badge **F** reste visible sur une valeur forcée.
+En ligne, double-cliquez sur une valeur (ou faites un clic droit) pour l'écrire ou la forcer. Dans cet onglet, la fenêtre de forçage propose en plus une durée, **Expires in** : **Until released**, 1, 10, 30 ou 60 minutes. Le badge **F** reste visible sur une valeur forcée.
 
 Les erreurs survenues pendant l'exécution sont signalées par le badge **n runtime errors**.
 

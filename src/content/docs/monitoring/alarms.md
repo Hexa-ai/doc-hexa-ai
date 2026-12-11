@@ -1,76 +1,167 @@
 ---
 title: "Alarmes"
-description: "Suivre les alarmes en direct ou dans l'historique, filtrer, analyser la cause racine et ouvrir un accès invité."
+description: "Créer les alarmes du HAI-P200-4G (défauts, seuils, incréments de compteur), les suivre en direct ou dans l'historique et trouver leur cause."
 sidebar:
   order: 3
 ---
 
-Bienvenue dans ce guide de prise en main de la page **Alarmes**. Ce module centralise la surveillance de votre installation en affichant l'état de vos alertes, leur historique de déclenchement, et intègre un outil puissant d'Analyse de Cause Racine (RCA) pour vous aider à comprendre rapidement l'origine d'un défaut.
+Le HAI-P200-4G surveille vos variables et lève une alarme quand un défaut apparaît, quand une mesure sort de ses limites ou quand un compteur avance trop ou pas assez. Les alarmes se règlent dans le Data-Plug et se suivent sur la page **Alarms**, en direct ou dans l'historique, avec une analyse de la cause.
 
 ## Prérequis
 
-- Le contrôleur HAI-P200-4G
+- Un HAI-P200-4G avec HAI-OS.
+- Les variables à surveiller, déclarées dans le Data-Plug (voir [Configurer l'acquisition](/acquisition/configuration/)).
 
-- HAI-OS
+## Les trois sortes d'alarmes
 
-- Des variables préalablement configurées avec la catégorie **Alarm** dans le Data-Plug.
+Une alarme se règle toujours sur une variable, dans la section **Alarm** de son panneau de détail. Ce que propose la section dépend de la catégorie de la variable :
 
-## Modes de visualisation : Live & Historique
+| Catégorie de la variable | Alarme proposée | Exemple |
+|---|---|---|
+| **Alarm** | La variable est elle-même l'alarme : active quand elle vaut 1. | Défaut pompe remonté par l'automate. |
+| **Measure** (valeur numérique) | Seuils haut et bas : **Very high**, **High**, **Low**, **Very low**. | Température d'un four. |
+| **Counter** | Incrément sur une période calendaire : maximum et minimum. | Consommation d'eau par jour. |
 
-L'interface de suivi des alarmes est divisée en deux modes de fonctionnement principaux, accessibles via l'interrupteur situé en haut de la page.
+Chaque alarme a une gravité, qui s'affiche ainsi sur la page **Alarms** :
 
-### 1. Le mode Live (Temps Réel)
+| Gravité réglée | Affichage sur la page Alarms |
+|---|---|
+| **error** | **Critical** |
+| **warning** | **Warning** |
+| **info** | **Info** |
 
-Ce mode vous permet de visualiser instantanément les alarmes **actuellement actives** sur votre système.
-
-- Il se connecte en temps réel au flux de données (MQTT) pour une réactivité maximale.
-
-- Seules les alarmes à l'état ON y sont listées. Dès qu'une alarme repasse à l'état normal (OFF), elle disparaît de cet écran.
-
-![](./alarms-1.png)
-
-### 2. Le mode Historical (Historique des transitions)
-
-Ce mode interroge la base de données du contrôleur pour retracer l'historique des changements d'états (passages de OFF à ON, et inversement).
-
-- **Period (Période)** : Un menu déroulant vous permet de sélectionner la fenêtre de temps à analyser (des 10 dernières minutes jusqu'au mois dernier).
-
-- **Custom (Personnalisé)** : En sélectionnant _Custom_, vous pouvez définir manuellement une date et heure de début et de fin.
-
-- Cliquez sur le bouton de rafraîchissement (🔄) pour actualiser la liste selon la période choisie.
-
-![](./alarms-2.png)
-
-## Filtrage et Recherche
-
-Pour vous aider à naviguer parmi vos données, surtout lors d'épisodes critiques générant de nombreuses alertes, la page dispose de filtres rapides :
-
-- **Barre de recherche (Search...)** : Tapez un mot-clé pour filtrer instantanément le tableau en fonction du nom de l'alarme ou de sa description.
-
-- **Filtres par criticité** : Cochez ou décochez les cases **Error** (Rouge), **Warning** (Orange) et **Info** (Bleu) pour masquer les événements qui ne vous intéressent pas dans l'immédiat.
-
-:::tip
-**Information visuelle** : Dans le tableau, les lignes sont entièrement colorées en fonction de leur niveau de criticité pour attirer votre attention sur les défauts "Error" en priorité.
+:::danger
+Les alarmes du HAI-P200-4G sont informatives. Elles ne sont pas une fonction de sécurité des personnes ou des machines : un arrêt d'urgence ou un verrouillage doit rester câblé ou confié à un équipement de sécurité dédié.
 :::
 
-## L'Analyse de Cause Racine (RCA) intégrée
+## Créer une alarme sur un défaut
 
-C'est la fonctionnalité phare de cette page. Lorsqu'une alarme se déclenche, il est souvent difficile de savoir quel paramètre physique (pression, température, débit...) en est la cause. L'outil RCA automatise cette recherche.
+1. Dans **Data & Monitoring > Data-Plug**, sélectionnez la variable du défaut.
+2. Dans le panneau de détail, choisissez la catégorie **Alarm**. La section **Alarm** apparaît.
+3. Choisissez l'**Alarm level** : **info**, **warning** ou **error**.
+4. Pour une variable booléenne, cochez **Negative logic** si le défaut correspond à la valeur 0 au lieu de 1.
+5. Cliquez sur **Save**.
 
-Dans le mode **Historical**, pour chaque événement correspondant à un déclenchement d'alarme (passage à l'état ON), vous trouverez un bouton en forme de **loupe (🔍)** dans la colonne _RCA_.
+La section **Alarm** suit la catégorie : si vous changez la catégorie de la variable, la section disparaît.
 
-En cliquant dessus, une fenêtre d'analyse s'ouvre, calculant les variations des 30 minutes précédant le défaut :
+## Créer des seuils sur une mesure
 
-1.  **Top Impacted Variables** : Un tableau liste le **Top 5 des variables** de votre système (Catégorie Measure) ayant subi la plus forte variation anormale juste avant le déclenchement. _(Note : le système filtre le bruit de fond et n'affiche que les variables ayant un impact supérieur ou égal à 5%)_. Une tendance y est indiquée (🔴 Anomalie forte, 🟠 Anomalie modérée, etc.).
+Les seuils s'ajoutent sur une variable de catégorie **Measure** à valeur numérique. Ils ne sont pas proposés pour un booléen, un texte, une date ou une variable à plusieurs cases.
 
-2.  **Courbes de tendances** : Un graphique interactif affiche les courbes des 3 variables les plus impactées sur cette fenêtre de 30 minutes.
+1. Sélectionnez la mesure, puis ajoutez la section **Alarm** dans son panneau de détail.
+2. Dans **Alarm thresholds**, cochez les niveaux voulus, par exemple **Enable the high threshold**.
+3. Pour chaque niveau, renseignez la **Value**, la **Severity** et, si vous le souhaitez, le **Message**. Laissé vide, le message est généré.
+4. Réglez les deux champs communs aux quatre niveaux :
+   - **Hysteresis** : marge, dans l'unité de la mesure, que la valeur doit regagner pour que l'alarme disparaisse. Par défaut `0` ;
+   - **Delay (s)** : durée pendant laquelle la limite doit rester franchie avant que l'alarme se lève. Par défaut `0`.
+5. Cliquez sur **Apply**. Les seuils sont enregistrés tout de suite sur le boîtier, sans passer par le bouton **Save** du configurateur. **Discard** ne les annule pas : pour les retirer, utilisez **Remove**.
 
-3.  **Graphique d'état** : Un graphique en escalier situé juste en dessous montre le moment exact où l'alarme a basculé à ON, vous permettant de faire le lien visuel entre le comportement des mesures et la panne.
+Les niveaux doivent respecter l'ordre **Very low** < **Low** < **High** < **Very high**.
 
-![](./alarms-3.png)
+Chaque niveau crée une variable d'alarme qui porte le nom de la mesure suivi d'un suffixe : `_HH` (très haut), `_HI` (haut), `_LO` (bas), `_LL` (très bas). Par exemple, le seuil haut de `Four.Temp` s'appelle `Four.Temp_HI`. Ces noms sont rappelés sous **Alarm variables:**.
 
-## Mode Invité (Guest Access)
+Voici la section **Alarm** d'une mesure avec ses seuils.
 
-La page des Alarmes fait partie des pages exposables en libre accès, sans authentification. Un invité y dispose de toutes les fonctionnalités de consultation décrites ci-dessus : les modes Live et Historical, les filtres, la sélection de période et l'Analyse de Cause Racine.
+![Data-Plug, panneau de détail de la mesure Vent, section Alarm : seuils Very high, High, Low et Very low activés avec valeur, gravité et message, hystérésis, délai, noms des variables d'alarme et bouton Apply](./alarms-1.png)
 
-Pour l'activer, consultez la documentation 👀 Accès Invité (Guest Access)
+## Surveiller un compteur par période
+
+Sur une variable de catégorie **Counter**, la section **Alarm** propose **Period increment alarm**. L'incrément est la somme des avances du compteur depuis le début de la période en cours. Une remise à zéro du compteur compte comme une avance de la nouvelle valeur.
+
+**1\. Period** — **Minute**, **Hour**, **Day**, **Week** (du lundi au dimanche) ou **Month**, à l'heure locale du boîtier. Ce sont des périodes calendaires, pas des fenêtres glissantes.
+
+**2\. Max. increment** — l'alarme se lève dès que l'incrément de la période dépasse cette valeur. Elle disparaît au changement de période.
+
+**3\. Min. increment** — jugé seulement à la fin d'une période complète : l'alarme se lève si l'incrément n'a pas atteint cette valeur. Doit être inférieur au maximum.
+
+**4\. Severity** et **Message** — comme pour les seuils.
+
+Cliquez sur **Apply** : comme les seuils, l'alarme est enregistrée tout de suite, sans passer par **Save**. Les variables d'alarme créées portent les suffixes `_IH` (maximum) et `_IL` (minimum).
+
+## Activer, couper ou conditionner une alarme
+
+Le bloc **Activation** de la section **Alarm** règle trois choses :
+
+- **Alarm active** : **Always**, **Never** ou **By expression**. Une alarme inactive n'est pas évaluée : ni alarme, ni évènement, ni notification. Si elle était active, elle se termine et l'historique l'indique **Disabled**.
+- **Notifications active** : **Always**, **Never** ou **By expression**. Sans notification, l'alarme vit normalement sur la page **Alarms** et dans l'historique, mais n'envoie ni e-mail, ni webhook, ni alerte myHexa.
+- **Compute the RCA for this alarm** : calcule l'analyse de cause quand l'alarme se lève. Décoché : pas de calcul, pas de pièce jointe dans les notifications, pas de bouton **Root cause**.
+
+Avec **By expression**, tapez une condition booléenne en Structured Text, par exemple `NOT GVL.WeekEnd AND Ligne1.Marche` : l'alarme n'est surveillée que pendant le fonctionnement de la ligne, hors week-end.
+
+Ces réglages s'enregistrent avec le bouton **Save** du configurateur, comme la catégorie et le niveau d'une alarme sur un défaut.
+
+Dans le tableau des variables, la colonne **Activation** signale une alarme désactivée, sans notification ou conditionnelle.
+
+Pour être prévenu d'une alarme par e-mail, SMS ou appel, voir [Notifications](/alerts/notifications/).
+
+## Suivre les alarmes
+
+Ouvrez **Data & Monitoring > Alarms**, ou cliquez sur la cloche en haut de l'écran.
+
+Voici la page **Alarms** en mode **Live**.
+
+![Page Alarms de HAI-OS en mode Live : barre de recherche et filtres de gravité, une alarme en cours avec début, durée, gravité, nom, description et colonne Actions](./alarms-2.png)
+
+### Mode Live
+
+Le mode **Live** affiche les alarmes en cours, mises à jour en direct. Une alarme quitte la liste quand elle disparaît. Les colonnes sont **Start**, **End**, **Duration**, **Severity**, **Alarm**, **Description**, **Acknowledgement** et **Actions**. Une alarme en cours est marquée **Ongoing** dans la colonne **End**.
+
+### Mode History
+
+Le mode **History** affiche les alarmes passées. Choisissez la période : **1 hour**, **24 hours**, **7 days**, **30 days** ou **Period…** pour saisir un début et une fin, puis **Apply**.
+
+La liste **Display** propose deux présentations :
+
+| Affichage | Contenu |
+|---|---|
+| **By occurrence** | Une ligne par alarme, avec **Start**, **End** et **Duration**. Une alarme encore en cours est marquée **Ongoing**. |
+| **Log** | Une ligne par évènement : apparition (**Active**), disparition (**Cleared**) ou suppression (**Suppressed**). |
+
+Si une alarme avait commencé avant le début de la période, sa durée s'affiche comme un minimum (« before … »).
+
+Voici la page **Alarms** en mode **History**, affichage **By occurrence**.
+
+![Page Alarms de HAI-OS en mode History, affichage By occurrence : tableau des alarmes passées avec début, fin, durée, gravité, nom et description, une alarme en cours marquée Ongoing](./alarms-4.png)
+
+### Rechercher, filtrer et exporter
+
+- **Search an alarm…** filtre par nom ou description.
+- Les filtres de gravité masquent ou affichent les alarmes **Critical**, **Warning** et **Info**.
+- **Export (CSV)** télécharge les lignes affichées.
+- **Refresh** relit l'historique.
+
+Deux mentions peuvent apparaître sur une ligne : **Notification off** (l'alarme ne prévient personne) et **Disabled** (l'alarme s'est terminée parce qu'elle a été désactivée, pas parce que la valeur est revenue à la normale).
+
+### Acquitter une alarme
+
+Quand une escalade de notifications est en cours pour une alarme active, le bouton **Acknowledge** apparaît dans la colonne **Actions**. Acquitter arrête l'escalade. La colonne **Acknowledgement** indique ensuite qui a acquitté. Voir [Notifications](/alerts/notifications/) pour régler l'escalade.
+
+### Voir la photo d'une alarme
+
+Si une caméra est associée, le bouton **Photo** affiche l'image prise par la caméra au moment de l'alarme. La photo arrive quelques secondes après l'alarme.
+
+## Trouver la cause d'une alarme
+
+Le bouton **Root cause**, dans la colonne **Actions**, ouvre l'analyse de cause d'une apparition d'alarme. Le boîtier examine les 30 minutes qui précèdent l'alarme et classe les 5 variables qui ont le plus varié, avec leur valeur et leur **Impact**. Des courbes montrent leur évolution et le moment où l'alarme s'est levée.
+
+Voici la fenêtre **Root cause analysis**.
+
+![Fenêtre Root cause analysis de l'alarme Vent_LO : courbes des 30 minutes précédant l'alarme avec le repère Alarm, puis tableau des variables avec valeur et impact](./alarms-3.png)
+
+Le bouton n'apparaît pas si **Compute the RCA for this alarm** est décoché pour cette alarme : la fenêtre affiche alors **Analysis disabled for this alarm.**
+
+## Accès invité
+
+La page **Alarms** peut être ouverte aux invités (voir [Accès invité](/network/guest-access/)). Un invité consulte les modes **Live** et **History**, les filtres et l'analyse de cause. Il peut aussi acquitter une alarme.
+
+## Dépannage
+
+**Une alarme de seuil ne se lève pas.** Vérifiez le **Delay (s)** : la limite doit rester franchie pendant toute cette durée. Vérifiez aussi que **Alarm active** n'est pas sur **Never**, ou que son expression est vraie.
+
+**Une alarme reste affichée alors que la valeur est revenue.** L'**Hysteresis** impose que la valeur revienne en deçà de la limite de cette marge.
+
+**L'alarme apparaît mais personne n'est prévenu.** Vérifiez **Notifications active**, puis les destinataires dans [Notifications](/alerts/notifications/).
+
+**« Saved, but the engine did not take it yet »** après **Apply**. Les seuils sont enregistrés mais le moteur ne les a pas encore pris en compte. Vérifiez que le moteur tourne (bouton **Engine** de la page Data-Plug).
+
+**« Result truncated: shorten the period. »** La période contient trop d'évènements : choisissez une période plus courte.

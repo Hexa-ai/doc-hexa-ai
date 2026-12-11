@@ -1,96 +1,81 @@
 ---
 title: "Monitoring quick start"
-description: Set up a HAI-P200-4G end to end — first connection, networking, acquiring your first tag and watching it live.
+description: "Connect the HAI-P200-4G, read a first value from a PLC with the Data-Plug and follow it live in the Data-Explorer, in a few minutes."
 sidebar:
   order: 2
 ---
 
-<iframe class="hai-video" src="https://www.youtube-nocookie.com/embed/SdZzNUj4lkw" title="De l'automate au dashboard en 5 minutes" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+This guide shows you how to connect the HAI-P200-4G, read a first value from a PLC and follow it live, in a few minutes. The example reads the level of a basin from a Modbus TCP PLC.
 
-Welcome to your **HAI-P200-4G** controller, powered by **HAI-OS**. This guide walks you through configuring the gateway, collecting your first industrial data point and visualising it — in a matter of minutes.
+## Step 1: first connection
 
-## Step 1: First connection
+Out of the factory, the **Ethernet 1** port (`eth1`) has the static address `192.168.1.16`, mask `255.255.255.0`.
 
-Once your HAI-P200-4G controller is connected to power, you need to reach it.
+1. Connect your PC to the **Ethernet 1** port with a network cable. Give your PC an address on the same network, e.g. `192.168.1.5`.
+2. In a browser, open `https://192.168.1.16`.
+3. Log in with the factory credentials: **Username** `admin`, **Password** `hai1@`.
+4. HAI-OS then asks you to choose your own administrator password.
 
-By default, the controller's **Ethernet 1 (eth1)** port is preconfigured with the static IP address **192.168.1.16** and the subnet mask **255.255.255.0**.
-
-1.  Connect your PC directly to the controller's **Ethernet 1** port with a network cable _(make sure your PC's network adapter is set to the same subnet — for example IP 192.168.1.5)_.
-
-2.  Open a web browser and enter the address **https://192.168.1.16**.
-
-3.  On the login page, enter the default credentials:
-
-    - **Username**: admin
-
-    - **Password**: hai1@
-
-4.  The gateway opens a configuration screen and asks you to set your administrator password.
+Here is the HAI-OS login page.
 
 ![HAI-OS login page, with the Username and Password fields and the Log in button](../../../../assets/hai-os-login.png)
 
-## Step 2: Network connectivity
+This step is described in detail in [First connection](/en/getting-started/first-connection/).
 
-For your gateway to send e-mails, synchronise its clock over NTP or push data to the cloud, it needs an Internet connection.
+## Step 2: network connection
 
-Expand the **Connection** menu in the left sidebar:
+The controller needs Internet access to send e-mails, set its clock and transmit data to myHexa. Expand the **Connection** menu on the left:
 
-- **Ethernet**: configure your ports (eth0, or a change to eth1) in DHCP mode or with a new static IP, to fit them into the plant network.
+- **Ethernet**: switch a port to DHCP or give it a static address on the plant network;
+- **WiFi**: scan for a network and connect;
+- **4G Modem**: with a SIM card, enter the **APN** and the **PIN** code;
+- **VPN Tailscale**: attach the controller to your private network to access it remotely.
 
-- **WiFi**: turn on the WiFi radio, scan for nearby networks and connect.
+See [Ethernet, WiFi and 4G](/en/network/network-connections/) for details.
 
-- **4G Modem**: if you have a SIM card, enter the APN and PIN code to bring up the cellular link.
+## Step 3: read your first value
 
-- **Tailscale VPN**: connect your gateway to your secure private network for remote access.
+1. Open **Data & Monitoring > Data-Plug**, **Variables** tab.
+2. Click **Add device**. Choose **Modbus** as the **Protocol**, name the device (e.g. `Bassin_PLC`), then fill in:
+   - **Transport**: **TCP (Ethernet)**;
+   - **Host**: the IP address of the PLC, e.g. `192.168.1.50`;
+   - **Port**: `502`;
+   - **Unit / slave ID**: `1`, unless the PLC specifies otherwise.
 
-:::tip[Tip]
-The interface footer shows live status icons for WiFi, the 4G modem and the VPN. A green icon — or orange for 4G — means the link is up.
-:::
+   Click **Create device**.
+3. Click **+ Variable**, choose **Acquisition point** and the `Bassin_PLC` device, then name the variable `NiveauBassin`.
+4. In the variable's detail panel:
+   - **Value source**: enter the address, e.g. `HR2` for holding register 2, and the **Format** `FLOAT32` (it uses registers 2 and 3);
+   - **Identity**: enter the unit `m³`;
+   - **Category**: choose **Measure**.
+5. Click **Save**. **Save complete** confirms that the engine is applying the new configuration.
+6. Click **Go online**: the value read is shown in the table, with the quality **OK**.
 
-## Step 3: Collecting your first tag (Data-Plug)
+Here is the Data-Plug with the variable created.
 
-This is the heart of the system. We are going to read a value from a PLC or a sensor.
+![Data-Plug configurator: Modbus device Bassin_PLC on the left, NiveauBassin variable selected in the table, and its detail panel on the right with the unit m³, the address HR 2, the format and the Measure category](../../getting-started/quick-start-monitoring-1.png)
 
-1.  Go to **Data & Monitoring > Data-Plug**.
+If the device stays **Not connected**, check the IP address, the port and the wiring. The addresses for each protocol are described in [Device settings](/en/acquisition/devices/).
 
-2.  In the **Inputs Configuration** card, pick your device's protocol (Modbus, OPC-UA, S7, BACnet/IP (beta), NMEA 0183 (beta) or Internal MQTT through Node-RED) from the dropdown, then click **Add Input**.
+## Step 4: follow the value in the Data-Explorer
 
-3.  Enter your PLC's address (e.g. `tcp://192.168.1.50:502` for Modbus).
+1. Open **Data & Monitoring > Data-Explorer**.
+2. Click **Live**.
+3. In the **Curves** panel, click **Add a curve** and choose `NiveauBassin`.
 
-4.  Add a tag (Field / Node):
+The curve updates continuously, over a 10-minute window by default.
 
-    - Give it a name (e.g. NiveauBassin).
+Here is the Data-Explorer in **Live** mode.
 
-    - Enter its memory address (e.g. register 2,3).
+![Data-Explorer in Live mode: Curves panel with the NiveauBassin variable, and its curve over a sliding 10-minute window](../../getting-started/quick-start-monitoring-2.png)
 
-    - Set its category to **Measure**.
+The variable is also recorded in the controller's history: in **Historical** mode, you find its past values. See [Data history](/en/acquisition/history/).
 
-    - Specify its unit (e.g. m³).
+## Next steps
 
-5.  Click **Save and restart** at the top of the card. The acquisition engine restarts and immediately begins recording the tag.
+Your HAI-P200-4G is up and running. Next, you can:
 
-![Data-Plug screen: a Modbus input named device_1, with the NiveauBassin tag as FLOAT32-IEEE, category measure and unit m³](../../getting-started/quick-start-monitoring-1.png)
-
-## Step 4: Visualisation (Data-Explorer)
-
-Now that the data is being collected, let's watch it live.
-
-1.  Navigate to **Data & Monitoring > Data-Explorer**.
-
-2.  On the chart configuration row, open the **Variable** dropdown: your NiveauBassin is there. Select it.
-
-3.  At the top of the screen, flip the switch to **Live** mode.
-
-4.  The chart updates in real time, every few seconds, tracing your sensor's evolution.
-
-![Data-Explorer in Live mode: the NiveauBassin curve, in m³, over a one-minute window](../../getting-started/quick-start-monitoring-2.png)
-
-## Congratulations
-
-Your HAI-P200-4G controller is up and running. To go further, see the dedicated documentation on how to:
-
-- **declare alarms** and receive instant alerts by e-mail or SMS;
-
-- **generate automated reports** by e-mail, including your charts and a CSV export of your data;
-
-- **configure webhooks** to connect your gateway to your own IT systems.
+- create [alarms](/en/monitoring/alarms/) on your variables and be notified by e-mail or SMS;
+- receive daily or weekly [PDF reports](/en/alerts/pdf-reports/);
+- track your [production batches](/en/monitoring/batches/);
+- send your data to your own systems with [webhooks](/en/integration/webhooks/) or [MQTT JSON](/en/integration/mqtt-json/).

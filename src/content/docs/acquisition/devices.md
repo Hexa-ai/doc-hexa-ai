@@ -1,6 +1,6 @@
 ---
 title: "Paramètres des équipements"
-description: "Paramètres de connexion et syntaxe d'adresse de chaque protocole du Data-Plug : Modbus TCP et RTU, Siemens S7, OPC UA, BACnet et NMEA 0183."
+description: "Paramètres de connexion et syntaxe d'adresse de chaque protocole du Data-Plug : Modbus TCP et RTU, Siemens S7, OPC UA et BACnet."
 sidebar:
   order: 4
 ---
@@ -15,23 +15,25 @@ Chaque équipement du Data-Plug porte les réglages de connexion propres à son 
 
 ## Réglages communs à tous les équipements
 
-La fenêtre **New device** et le panneau **Settings** d'un équipement commencent par les mêmes champs :
+Ces réglages se saisissent dans la fenêtre **New device**, à la création, puis se modifient dans le panneau **Settings** de l'équipement :
 
-**1\. Name** — nom de l'équipement : lettres sans accent, chiffres et `_`, 80 caractères au maximum. Il préfixe le nom de toutes ses variables (`Chaufferie_PLC.Temp_Depart`).
+**1\. Protocol** — choisi en premier dans la fenêtre **New device**. Il ne se change plus ensuite : le panneau **Settings** le rappelle seulement dans son titre (ex : « OPC-UA device settings »).
 
-**2\. Protocol** — choisi à la création, il ne se change plus ensuite.
+**2\. Name** — nom de l'équipement : lettres sans accent, chiffres et `_`, 80 caractères au maximum. Il préfixe le nom de toutes ses variables (`Chaufferie_PLC.Temp_Depart`).
 
-**3\. Default interval** — période de lecture des variables, de 100 ms à 24 h (ex : `500ms`, `5s`, `1min`). Par défaut `5s`, et `1s` pour NMEA 0183. Une variable peut avoir sa propre période : réglage **Acquisition** de son panneau de détail.
+**3\. Enabled** — panneau **Settings** seulement. Désactivez-le pour arrêter la lecture de l'équipement sans le supprimer.
 
-**4\. Timeout (ms)** — délai d'attente d'une réponse, de 50 ms à 10 min. Par défaut 1000 ms.
+**4\. Default interval** — période de lecture des variables, de 100 ms à 24 h (ex : `500ms`, `5s`, `1min`). Par défaut `5s`. Une variable peut avoir sa propre période : réglage **Acquisition** de son panneau de détail.
 
-**5\. Enabled** — décochez pour arrêter la lecture de l'équipement sans le supprimer.
+**5\. Timeout (ms)** — délai d'attente d'une réponse, de 50 ms à 10 min. Par défaut 1000 ms.
+
+Dans le panneau **Settings**, **Cadences in use** liste ensuite les périodes de lecture utilisées par les variables de l'équipement, avec leur nombre.
+
+Viennent enfin, sous **Connection**, les paramètres propres au protocole, détaillés plus bas.
 
 La fenêtre de création se présente ainsi.
 
-![Fenêtre New device de HAI-OS : champs Name et Protocol, paramètres de connexion Modbus TCP, Default interval et Timeout, bouton Create device](./devices-1.png)
-
-Le panneau **Settings** affiche aussi les **Cadences in use** : les périodes de lecture utilisées par les variables de l'équipement, avec leur nombre.
+![Fenêtre New device de HAI-OS : choix du protocole, champ Name, Default interval et Timeout, paramètres de connexion Modbus TCP, bouton Create device](./devices-1.png)
 
 ## Saisir une adresse
 
@@ -42,7 +44,7 @@ Dans le panneau de détail d'une variable, section **Value source**, vous pouvez
 
 L'assistant explique en clair ce que l'adresse va lire, par exemple « Holding registers 100–101 (function 3), read as FLOAT32 with byte order ABCD ». Cliquez sur **Apply address** pour l'utiliser.
 
-![Address assistant d'une variable Modbus : type de registre, adresse, type de donnée, ordre des octets et explication du résultat](./devices-2.png)
+![Address assistant d'une variable Modbus : saisie directe de l'adresse, ou type de registre et adresse, puis explication du résultat et bouton Apply address](./devices-2.png)
 
 ## Modbus TCP
 
@@ -167,7 +169,7 @@ Le champ **Server certificate** règle la vérification du serveur :
 - **Accept (fingerprint recorded)** : le boîtier se connecte à tout serveur et enregistre l'empreinte de son certificat ;
 - **Strict: trusted certificates only** : le boîtier refuse tout serveur dont le certificat n'est pas approuvé. À privilégier en production.
 
-![Gestion des certificats OPC UA dans les réglages d'un équipement : liste des certificats, boutons Generate on the box et Import, choix Server certificate](./devices-3.png)
+![Réglages d'un équipement OPC UA : Endpoint URL, politique et mode de sécurité, authentification, choix Server certificate et Client certificate, boutons Generate on the box et Import](./devices-3.png)
 
 ### Trouver les serveurs OPC UA
 
@@ -253,31 +255,6 @@ Une variable BACnet est désignée par un type d'objet suivi de son numéro d'in
 | `AI`, `BI`, `MSI` | Analog / Binary / Multi-state input | lecture seule |
 | `AO`, `BO`, `MSO` | Analog / Binary / Multi-state output | possible |
 | `AV`, `BV`, `MSV` | Analog / Binary / Multi-state value | possible |
-
-## NMEA 0183 (bêta)
-
-**1\. Transport** — **serial**, **udp** ou **tcp_client**.
-
-**2\. Paramètres du transport** :
-- **serial** : **Serial port** et **Baud rate** (par défaut `4800`) ;
-- **udp** : **Port** d'écoute (par défaut `10110`) ;
-- **tcp_client** : **Host** et **Port** (par défaut `10110`).
-
-**3\. Talker filter** — ne garder que les trames d'un émetteur (ex : `GP`) ; vide = toutes.
-
-### Adresses NMEA
-
-Une variable NMEA est désignée par une trame et un champ : `GGA.altitude`.
-
-| Trame | Champs |
-|---|---|
-| **GGA — GPS fix data** | `latitude`, `longitude`, `quality`, `satellites`, `hdop`, `altitude` |
-| **RMC — recommended minimum** | `speed_kn`, `course`, `status` |
-| **VTG — course and speed** | `course_true`, `speed_kmh` |
-| **HDT — true heading** | `heading` |
-| **DBT — depth below transducer** | `depth_m` |
-| **MWV — wind speed and angle** | `wind_angle`, `wind_speed` |
-| **MTW — water temperature** | `water_temp` |
 
 ## Variables mémoire
 

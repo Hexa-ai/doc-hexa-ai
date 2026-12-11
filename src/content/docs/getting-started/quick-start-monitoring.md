@@ -1,96 +1,81 @@
 ---
 title: "Démarrage rapide pour le monitoring"
-description: Configurer un HAI-P200-4G de bout en bout — première connexion, réseau, acquisition d'une première variable et visualisation en temps réel.
+description: "Connecter le HAI-P200-4G, lire une première valeur sur un automate avec le Data-Plug et la suivre en direct dans le Data-Explorer, en quelques minutes."
 sidebar:
   order: 2
 ---
 
-<iframe class="hai-video" src="https://www.youtube-nocookie.com/embed/tltGissKEcY" title="De l'automate au dashboard en 5 minutes" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+Ce guide vous fait connecter le HAI-P200-4G, lire une première valeur sur un automate et la suivre en direct, en quelques minutes. L'exemple lit le niveau d'un bassin sur un automate Modbus TCP.
 
-Bienvenue sur votre contrôleur **HAI-P200-4G** propulsé par **HAI-OS**. Ce guide a pour but de vous accompagner pas à pas pour configurer votre boîtier, collecter votre première donnée industrielle et la visualiser en quelques minutes seulement.
+## Étape 1 : première connexion
 
-## Étape 1 : Première connexion
+En sortie d'usine, le port **Ethernet 1** (`eth1`) a l'adresse fixe `192.168.1.16`, masque `255.255.255.0`.
 
-Une fois votre contrôleur HAI-P200-4G raccordé à l'alimentation, vous devez vous y connecter.
+1. Reliez votre PC au port **Ethernet 1** avec un câble réseau. Donnez à votre PC une adresse du même réseau, par exemple `192.168.1.5`.
+2. Dans un navigateur, ouvrez `https://192.168.1.16`.
+3. Connectez-vous avec les identifiants d'usine : **Username** `admin`, **Password** `hai1@`.
+4. HAI-OS vous demande alors de choisir votre propre mot de passe administrateur.
 
-Par défaut, le port **Ethernet 1 (eth1)** du contrôleur est préconfiguré avec l'adresse IP statique **192.168.1.16** et le masque de sous-réseau **255.255.255.0**.
-
-1.  Connectez votre PC directement au port **Ethernet 1** du contrôleur à l'aide d'un câble réseau _(assurez-vous que la carte réseau de votre PC est configurée sur le même sous-réseau, par exemple avec l'IP 192.168.1.5)_.
-
-2.  Ouvrez un navigateur web et saisissez l'adresse **https://192.168.1.16** dans la barre d'adresse.
-
-3.  Sur la page de connexion, entrez les identifiants par défaut :
-
-    - **Username** : admin
-
-    - **Password** : hai1@
-
-4.  Le boîtier ouvre un écran de configuration et vous demande de définir votre mot de passe administrateur.
+Voici la page de connexion de HAI-OS.
 
 ![Page de connexion de HAI-OS, avec les champs Username et Password et le bouton Log in](../../../assets/hai-os-login.png)
 
-## Étape 2 : Connectivité réseau
+Le détail de cette étape est dans [Première connexion](/getting-started/first-connection/).
 
-Pour que votre boîtier puisse envoyer des e-mails, se synchroniser à l'heure mondiale (NTP) ou pousser des données vers le Cloud, il doit être connecté à Internet.
+## Étape 2 : connexion au réseau
 
-Dépliez le menu **Connection** dans la barre latérale gauche :
+Le boîtier a besoin d'Internet pour envoyer des e-mails, régler son heure et transmettre les données à myHexa. Dépliez le menu **Connection** à gauche :
 
-- **Ethernet** : configurez vos ports (dont le port eth0, ou la modification du eth1) en mode DHCP (automatique) ou avec une nouvelle IP statique, pour l'intégrer au réseau de l'usine.
+- **Ethernet** : passez un port en DHCP ou donnez-lui une adresse fixe sur le réseau de l'usine ;
+- **WiFi** : recherchez un réseau et connectez-vous ;
+- **4G Modem** : avec une carte SIM, renseignez l'**APN** et le code **PIN** ;
+- **VPN Tailscale** : rattachez le boîtier à votre réseau privé pour y accéder à distance.
 
-- **WiFi** : activez la radio WiFi, scannez les réseaux environnants et connectez-vous.
+Voir [Ethernet, Wi-Fi et 4G](/network/network-connections/) pour le détail.
 
-- **4G Modem** : si vous disposez d'une carte SIM, renseignez l'APN et le code PIN pour activer la liaison cellulaire.
+## Étape 3 : lire votre première valeur
 
-- **VPN Tailscale** : connectez votre boîtier à votre réseau privé virtuel sécurisé, pour une prise en main à distance.
+1. Ouvrez **Data & Monitoring > Data-Plug**, onglet **Variables**.
+2. Cliquez sur **Add device**. Choisissez le **Protocol** **Modbus**, nommez l'équipement (ex : `Bassin_PLC`), puis renseignez :
+   - **Transport** : **TCP (Ethernet)** ;
+   - **Host** : l'adresse IP de l'automate, par exemple `192.168.1.50` ;
+   - **Port** : `502` ;
+   - **Unit / slave ID** : `1`, sauf indication contraire de l'automate.
 
-:::tip[Astuce]
-Le pied de page de l'interface affiche des icônes d'état en temps réel pour le WiFi, le modem 4G et le VPN. Si l'icône est verte — ou orange pour la 4G — la connexion est opérationnelle.
-:::
+   Cliquez sur **Create device**.
+3. Cliquez sur **+ Variable**, choisissez **Acquisition point** et l'équipement `Bassin_PLC`, puis nommez la variable `NiveauBassin`.
+4. Dans le panneau de détail de la variable :
+   - **Value source** : saisissez l'adresse, par exemple `HR2` pour le registre de maintien 2, et le **Format** `FLOAT32` (il occupe les registres 2 et 3) ;
+   - **Identity** : saisissez l'unité `m³` ;
+   - **Category** : choisissez **Measure**.
+5. Cliquez sur **Save**. **Save complete** confirme que le moteur applique la nouvelle configuration.
+6. Cliquez sur **Go online** : la valeur lue s'affiche dans le tableau, avec la qualité **OK**.
 
-## Étape 3 : Collecte de votre première donnée (Data-Plug)
+Voici le Data-Plug avec la variable créée.
 
-C'est le cœur du système. Nous allons lire une donnée depuis un automate ou un capteur.
+![Configurateur Data-Plug : équipement Modbus Bassin_PLC à gauche, variable NiveauBassin sélectionnée dans le tableau, et son panneau de détail à droite avec l'unité m³, l'adresse HR 2, le format et la catégorie Measure](./quick-start-monitoring-1.png)
 
-1.  Allez dans le menu **Data & Monitoring > Data-Plug**.
+Si l'équipement reste **Not connected**, vérifiez l'adresse IP, le port et le câblage. Les adresses de chaque protocole sont détaillées dans [Paramètres des équipements par protocole](/acquisition/devices/).
 
-2.  Dans la carte **Inputs Configuration**, choisissez le protocole de votre équipement (Modbus, OPC-UA, S7, BACnet/IP (beta), NMEA 0183 (beta) ou Internal MQTT via Node-RED) dans le menu déroulant, puis cliquez sur **Add Input**.
+## Étape 4 : suivre la valeur dans le Data-Explorer
 
-3.  Renseignez l'adresse de votre automate (ex. `tcp://192.168.1.50:502` pour du Modbus).
+1. Ouvrez **Data & Monitoring > Data-Explorer**.
+2. Cliquez sur **Live**.
+3. Dans le panneau **Curves**, cliquez sur **Add a curve** et choisissez `NiveauBassin`.
 
-4.  Ajoutez une variable (Field / Node) :
+La courbe se met à jour au fil de l'eau, sur une fenêtre de 10 minutes par défaut.
 
-    - Nommez-la (ex. NiveauBassin).
+Voici le Data-Explorer en mode **Live**.
 
-    - Renseignez son adresse mémoire (ex. registre 2,3).
+![Data-Explorer en mode Live : panneau Curves avec la variable NiveauBassin, et sa courbe sur une fenêtre glissante de 10 minutes](./quick-start-monitoring-2.png)
 
-    - Définissez sa catégorie sur **Measure**.
+La variable est aussi enregistrée dans l'historique du boîtier : en mode **Historical**, vous retrouvez ses valeurs passées. Voir [Historisation des données](/acquisition/history/).
 
-    - Précisez son unité (ex. m³).
+## Aller plus loin
 
-5.  Cliquez sur le bouton **Save and restart** en haut de la carte. Le moteur d'acquisition redémarre et commence immédiatement à enregistrer la donnée.
+Votre HAI-P200-4G est opérationnel. Ensuite, vous pouvez :
 
-![Écran Data-Plug : configuration d'une entrée Modbus device_1, avec la variable NiveauBassin en FLOAT32-IEEE, catégorie measure et unité m³](./quick-start-monitoring-1.png)
-
-## Étape 4 : Visualisation (Data-Explorer)
-
-Maintenant que la donnée est collectée, allons la regarder vivre.
-
-1.  Naviguez vers **Data & Monitoring > Data-Explorer**.
-
-2.  Sur la ligne de configuration des graphiques, ouvrez le menu déroulant **Variable** : votre NiveauBassin y apparaît. Sélectionnez-la.
-
-3.  En haut de l'écran, basculez l'interrupteur sur le mode **Live**.
-
-4.  Le graphique se met à jour en temps réel, au rythme de quelques secondes, et trace l'évolution de votre capteur.
-
-![Data-Explorer en mode Live : la courbe de NiveauBassin, en m³, sur une fenêtre d'une minute](./quick-start-monitoring-2.png)
-
-## Félicitations
-
-Votre contrôleur HAI-P200-4G est opérationnel. Pour aller plus loin, consultez les documentations dédiées pour :
-
-- **déclarer des alarmes** et recevoir des alertes instantanées par e-mail ou SMS ;
-
-- **générer des rapports automatisés** par e-mail, incluant vos graphiques et l'export CSV de vos données ;
-
-- **configurer les webhooks** pour connecter votre boîtier à vos propres serveurs informatiques.
+- créer des [alarmes](/monitoring/alarms/) sur vos variables et être prévenu par e-mail ou SMS ;
+- recevoir des [rapports PDF](/alerts/pdf-reports/) journaliers ou hebdomadaires ;
+- suivre vos [lots de production](/monitoring/batches/) ;
+- envoyer vos données vers vos propres systèmes avec les [webhooks](/integration/webhooks/) ou [MQTT JSON](/integration/mqtt-json/).

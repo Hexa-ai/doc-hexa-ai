@@ -14,7 +14,7 @@ Le configurateur du Data-Plug réunit sur une seule page tous les équipements l
 
 ## L'organisation de la page
 
-Ouvrez **Data & Monitoring > Data-Plug**. L'onglet **Variables** affiche le configurateur, découpé en trois zones :
+Ouvrez **Data & Monitoring > Data-Plug**. Trois onglets en haut à droite donnent accès à **Variables**, **Logic** (voir [Logique](/acquisition/logic/)) et **Batch** (voir [Gestion des lots](/monitoring/batches/)). L'onglet **Variables** affiche le configurateur, découpé en trois zones :
 
 - **à gauche, la liste des équipements** (**Devices**) : cliquez sur **All** pour voir toutes les variables, ou sur un équipement pour n'afficher que les siennes. Une pastille indique l'état de chaque équipement ;
 - **au centre, le tableau des variables** : une ligne par variable ;
@@ -24,7 +24,7 @@ Au-dessus de ces trois zones, la ligne de boutons sous le titre **Data-Plug conf
 
 <figure class="wide">
 
-![Configurateur du Data-Plug : titre Data-Plug configurator et onglets Variables et Logic en haut, ligne de boutons de Variables à Save en dessous, liste des équipements à gauche, tableau des variables au centre](./configuration-1.png)
+![Configurateur du Data-Plug : titre Data-Plug configurator et onglets Variables, Logic et Batch en haut, ligne de boutons de Search à Save en dessous, liste des équipements à gauche, tableau des variables au centre](./configuration-1.png)
 
 </figure>
 
@@ -32,7 +32,6 @@ De gauche à droite :
 
 | Bouton | Rôle |
 |---|---|
-| **Variables** / **Batches** | Basculer entre le tableau des variables et la configuration des lots (voir [Gestion des lots](/monitoring/batches/)). |
 | **Search…** | Filtrer le tableau sur le nom, l'adresse ou l'unité. |
 | **With logic** | N'afficher que les variables utilisées par la logique. |
 | **Group : None** | Regrouper les lignes par équipement ou par groupe de variables. Visible seulement si la ligne a assez de place, sinon dans le menu **More**. |
@@ -157,7 +156,7 @@ Cliquez sur une ligne pour ouvrir ses réglages dans le panneau de détail. Le p
 
 Le panneau de détail se présente ainsi.
 
-![Panneau de détail d'une variable Modbus : sections Identity, Value source, Category, myHexa and reports, puis réglages complémentaires avec leur bouton Add](./configuration-3.png)
+![Panneau de détail d'une variable Modbus booléenne : sections Identity, Value source et Category, avec les catégories non proposées pour un booléen](./configuration-3.png)
 
 ### Catégorie et description
 
@@ -213,7 +212,7 @@ Le panneau indique combien de lignes sont concernées par chaque champ. Les rég
 
 Le bouton **Remove rows** supprime les lignes sélectionnées. La suppression ne devient effective qu'après **Save**.
 
-![Panneau Bulk edit pour 12 variables : champs Category, Unit, Interval et Control, bouton Apply to selection](./configuration-4.png)
+![Panneau Bulk edit pour 5 variables : champs Interval, Activation, Unit, Category, Control, rapports et History, boutons Remove rows et Apply to selection](./configuration-4.png)
 
 ## Groupes et modèles
 
@@ -263,8 +262,6 @@ L'import ajoute ou met à jour les variables d'un équipement à partir d'un fic
 4. Cliquez sur **Choose a CSV file…**.
 5. Vérifiez l'aperçu : chaque ligne est marquée **Add**, **Update**, **Unchanged** ou **Error**, avec le détail des colonnes modifiées.
 6. Cliquez sur **Apply n rows**, puis sur **Save**.
-
-![Aperçu d'un import CSV : lignes marquées Add, Update et Error, colonnes modifiées, bouton Apply](./configuration-5.png)
 
 Le séparateur (`;` ou `,`) et le séparateur décimal (virgule ou point) sont détectés automatiquement. Un fichier enregistré par Excel en « ANSI » est accepté : vérifiez alors les accents dans l'aperçu.
 

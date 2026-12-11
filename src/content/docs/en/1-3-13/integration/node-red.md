@@ -39,7 +39,7 @@ Adding this module to your Node-RED environment is very simple:
 **What happens to the module afterwards.** It is stored in the Node-RED add-on's data: changing the Node-RED version from its card keeps it, and your flows and modules are found again on restart. Uninstalling the add-on **with the data deletion box ticked**, on the other hand, erases the module along with the rest — you will have to reinstall it.
 :::
 
-![](../../../integration/node-red-1.png)
+![](../../../1-3-13/integration/node-red-1.png)
 
 :::tip
 **Tip:** once installed, a new yellow node named DataPlug History (with a small database icon) appears in Node-RED's left-hand panel, under the _Analysis_ category.
@@ -127,7 +127,7 @@ Only **numeric** values are returned: a text variable appears with no usable val
 
 You can then use that result easily in the rest of your Node-RED flow (to display it on a dashboard, send it to another system, raise an alert and so on).
 
-![](../../../integration/node-red-2.png)
+![](../../../1-3-13/integration/node-red-2.png)
 
 ## Node-RED moving to non-root
 

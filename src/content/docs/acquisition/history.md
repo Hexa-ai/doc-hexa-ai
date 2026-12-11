@@ -36,7 +36,7 @@ Le mode d'enregistrement se règle dans le panneau de détail de la variable, r�
 
 Le réglage **History** se présente ainsi dans le panneau de détail.
 
-![Réglage History d'une mesure numérique dans le panneau de détail : mode On change, période minimale, rafraîchissement, seuil de variation et case Record only if](./history-1.png)
+![Réglage History d'une variable booléenne dans le panneau de détail : mode On change, période minimale, rafraîchissement et case Record only if](./history-1.png)
 
 Une variable nouvelle est en **On change** par défaut : au plus une valeur toutes les 10 secondes pour une valeur numérique, à chaque changement pour un booléen, un texte, un état, une alarme, une variable interne ou calculée.
 

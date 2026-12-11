@@ -15,7 +15,7 @@ Le Data-Plug est le moteur d'acquisition du HAI-P200-4G. Il lit les valeurs de v
 
 Chaque valeur suit le même chemin dans le boîtier :
 
-1. **Lecture** : le Data-Plug interroge vos équipements (automates, compteurs, centrales, GPS) selon le protocole de chacun.
+1. **Lecture** : le Data-Plug interroge vos équipements (automates, compteurs, centrales) selon le protocole de chacun.
 2. **Traitement** : la valeur brute est mise à l'échelle, puis vos équations et vos programmes peuvent l'utiliser pour calculer de nouvelles variables ou piloter des sorties.
 3. **Historique** : selon le réglage de chaque variable, la valeur est enregistrée sur le boîtier.
 4. **Diffusion** : la valeur est envoyée vers myHexa, vers vos serveurs MQTT ou mise à disposition de vos superviseurs.
@@ -24,7 +24,7 @@ Le schéma suivant résume ce parcours.
 
 <figure class="wide">
 
-![Schéma du Data-Plug : équipements de terrain à gauche, moteur avec mise à l'échelle, calculs et logique au centre, historique local, puis sorties myHexa, MQTT JSON, Sparkplug B, serveurs Modbus TCP et OPC UA à droite](./data-plug-1.png)
+![Schéma du Data-Plug : équipements de terrain à gauche, moteur avec mise à l'échelle, calculs et logique au centre, historique local, puis sorties myHexa, MQTT JSON, Sparkplug B, serveurs Modbus TCP et OPC UA à droite](./data-plug-1.webp)
 
 </figure>
 
@@ -60,9 +60,6 @@ Le Data-Plug lit les protocoles suivants :
 | Siemens S7 | Automates S7-300, S7-400, S7-1200 et S7-1500 en ISO-on-TCP. |
 | OPC UA | Client OPC UA, en interrogation cyclique ou en abonnement. |
 | BACnet | BACnet/IP sur le réseau local, ou BACnet/SC via un hub sécurisé (TLS). |
-| NMEA 0183 | Flux GPS ou instruments marins : liaison série, UDP ou client TCP. |
-
-<!-- À VÉRIFIER : BACnet et NMEA 0183 sont-ils encore en bêta pour le client ? -->
 
 Le détail de chaque protocole est sur la page [Protocoles supportés](/acquisition/protocols/).
 
@@ -123,7 +120,7 @@ La page du configurateur se présente ainsi.
 
 <figure class="wide">
 
-![Page Data-Plug configurator de HAI-OS : onglets Variables et Logic, bouton Engine, liste des équipements à gauche et tableau des variables](./data-plug-2.png)
+![Page Data-Plug configurator de HAI-OS : onglets Variables, Logic et Batch, bouton Engine, liste des équipements à gauche et tableau des variables](./data-plug-2.png)
 
 </figure>
 

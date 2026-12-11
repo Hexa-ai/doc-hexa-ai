@@ -1,70 +1,84 @@
 ---
 title: "PDF reports"
-description: "Consult and manage the PDF reports the controller generates: browsing by type, searching, and individual or bulk actions."
+description: "Find the daily, weekly and batch PDF reports on the HAI-P200-4G: filter by type, open, download and delete."
 sidebar:
   order: 3
 ---
 
-Welcome to this guide to the **PDF Reports** page. This module gathers every report your system generates automatically — daily, weekly or end-of-batch. It lets you view them straight from the interface, download them or manage them easily.
+The HAI-P200-4G keeps a copy of every PDF report it produces: daily reports, weekly reports and batch reports. The **PDF Reports** page gathers them in one place. You find them without going through your mailbox, and you can open or download them at any time.
 
 ## Prerequisites
 
-- The HAI-P200-4G controller
+- A HAI-P200-4G with HAI-OS.
+- The reports you want enabled: daily and weekly reports in **Data & Monitoring > People & notifications**, batch reports through a batch installation (see [Batch management](/en/monitoring/batches/)).
 
-- HAI-OS
+## The three report types
 
-- Report generation enabled in the **Notifications** menu (Daily, Weekly or Batch).
+| Type | Produced | Set up in |
+|---|---|---|
+| **Daily report** | Every day, at the chosen time. | **People & notifications > Report Settings > Daily Report** |
+| **Weekly report** | Every week, on the chosen day and time. | **People & notifications > Report Settings > Weekly Report** |
+| **Batch report** | When each batch closes. | **Batch** tab of the Data-Plug |
 
-## What is the PDF Reports page?
+Daily and weekly reports contain the variables checked in the **Rep.** column of the Data-Plug variables table, 10 at most (see [Configure acquisition](/en/acquisition/configuration/)).
 
-The PDF Reports page is your controller's central archive. Rather than hunting for reports in your mailbox alone, HAI-OS saves a local PDF copy of every report it generates. You can find them again, read them on the machine's screen, and export them at any time.
+## Set up daily and weekly reports
 
-## Browsing between report types
+In **Data & Monitoring > People & notifications**, **Report Settings** section, each report has its own settings:
 
-At the top of the page, a configuration panel lets you switch instantly between the report categories available on your machine:
+**1\. Enabled** — enables the report. It is sent by e-mail to the recipients on the page.
 
-- **Daily**: the reports generated every day.
+**2\. Send Day** — weekly report only: the sending day.
 
-- **Weekly**: the weekly summaries.
+**3\. Send Time (HH:MM)** — the sending time, in the controller's local time.
 
-- **Batch**: the reports generated at the end of each production cycle, tied to the _Batches_ page.
+**4\. Attach CSV export** — attaches a CSV file of the report's variables.
 
-:::tip
-If a category has not generated any report yet, its button does not appear.
-:::
+**5\. Delete old reports** and **Retention (days)** — deletes reports older than this number of days from the controller.
 
-![](../../alerts/pdf-reports-1.png)
+The **Send Test Daily Report** and **Send Test Weekly Report** buttons produce and send a test report immediately. It appears on the **PDF Reports** page with the label **test**.
 
-## Searching and filtering
+## View reports
 
-Two search tools help you find a specific document in the archive:
+Open **Data & Monitoring > PDF Reports**. Reports are listed from newest to oldest.
 
-- **Open by date**: pick a date in the calendar and click **Open**. If a single report matches that day, it opens immediately on screen. If several match, the table is filtered to show them.
+Here is the **PDF Reports** page filtered on batches.
 
-- **Search by period**: set a _Start_ and an _End_ date, then click **Search** to list every report generated in that interval.
+![HAI-OS PDF Reports page: All, Daily, Weekly, Batches filter set to Batches, table of batch reports with number, name, start, end, duration, status and action buttons](../../alerts/pdf-reports-1.png)
 
-## Viewing and individual actions
+1. Choose the type: **All**, **Daily**, **Weekly** or **Batches**.
+2. Find the report in the table. The columns depend on the type:
+   - daily and weekly reports: **Type** and **Period**;
+   - batch reports: **No.**, **Name** (with the installation), **Start**, **End**, **Duration** and **Status**.
+3. Use the buttons in the **Actions** column:
+   - **Open**: opens the PDF in a new tab (daily and weekly reports);
+   - **Download PDF**: downloads the PDF;
+   - **Open in Data Explorer**: opens the batch in the Data-Explorer **Batch** mode (batch reports).
 
-In the _Reports_ table, each row is a file. Clicking a row lets you act on the document:
+**Refresh** reloads the list.
 
-- **Built-in viewer**: click anywhere on a report's row to open an overlay containing the PDF reader. You can read the document without leaving the interface, or click the icon in the top right (↗️) to open it in a new tab.
+A running batch does not appear: its report is produced when it closes. The **Status** column of a batch report shows **Ready**, **In progress** (report being produced) or **Error**.
 
-- **Download button (⬇️)**: on the right of the row, it downloads the PDF file to your computer or tablet.
+Batch reports produced by the old Data-Plug are still listed, with the label **old format**.
 
-- **Delete button (🗑️)**: permanently erases the report from the controller's memory.
+## Delete a report
 
-## Bulk actions
+Click **Delete** in the **Actions** column, then confirm. The PDF is erased from the controller.
 
-To export or clean up several reports at once, use the checkboxes on the left of each row, or the **Select all** box. Once a selection is made, an action bar appears:
-
-- **Download selected**: downloads every selected report, gathered in a single compressed folder (reports.zip).
-
-- **Delete selected**: deletes all ticked reports in one action, after confirmation.
-
-![](../../alerts/pdf-reports-2.png)
+Only daily reports, weekly reports and old-format batch reports can be deleted here. A batch report is part of the batch's signed folder: it cannot be deleted from this page.
 
 ## Guest access
 
-The PDF Reports page works fully in open-access mode. If guest access is enabled — through _Security > Password Manager_ — an unauthenticated operator can consult the report archive and download files. **Security note**: in guest mode, every delete button, individual or bulk, is strictly hidden and disabled to protect your archive.
+The **PDF Reports** page can be opened to guests (see [Guest access](/en/network/guest-access/)). In **Security > Password Manager**, under the page's checkbox, check the types guests can see: **Daily reports**, **Weekly reports**, **Batch reports**.
 
-![](../../alerts/pdf-reports-3.png)
+A guest sees the label **Guest mode: read only.** They can open and download reports, but cannot delete them.
+
+## Troubleshooting
+
+**The Batches filter does not appear.** The filter only shows the types that are open. For a guest, check that **Batch reports** is checked.
+
+**"Data-Plug engine unavailable: batch reports are not listed."** The Data-Plug engine is stopped: only daily and weekly reports are listed. Check the **Engine** button on the Data-Plug page.
+
+**A batch report stays "In progress" or switches to "Error".** The batch report could not be produced. Open the batch with **Open in Data Explorer** to view its data.
+
+**An old report has disappeared.** Check the **Retention (days)** of the report type: older reports are deleted automatically.

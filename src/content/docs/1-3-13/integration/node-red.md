@@ -39,7 +39,7 @@ Pour ajouter ce module à votre environnement Node-RED, c'est très simple :
 **Ce que devient le module ensuite.** Il est enregistré dans les données de l'add-on Node-RED : changer la version de Node-RED depuis sa carte le conserve, vos flux et vos modules sont retrouvés au redémarrage. En revanche, désinstaller l'add-on **en cochant la suppression des données** efface le module comme le reste — il faudra le réinstaller.
 :::
 
-![](../../integration/node-red-1.png)
+![](./node-red-1.png)
 
 :::tip
 **Astuce :** Une fois installé, vous verrez apparaître un nouveau nœud jaune nommé DataPlug History (avec une petite icône de base de données) dans le panneau de gauche de Node-RED, sous la catégorie _Analysis_.
@@ -127,7 +127,7 @@ Seules les valeurs **numériques** sont remontées : une variable de type texte 
 
 Vous pouvez ensuite utiliser facilement ce résultat dans le reste de votre flux Node-RED (pour l'afficher dans un dashboard, l'envoyer sur un autre système, déclencher une alerte, etc.).
 
-![](../../integration/node-red-2.png)
+![](./node-red-2.png)
 
 ## Le passage de Node-RED en non-root
 

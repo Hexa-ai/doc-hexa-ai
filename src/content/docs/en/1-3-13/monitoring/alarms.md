@@ -29,7 +29,7 @@ This mode shows the alarms **currently active** on your system, as they happen.
 
 - Only alarms in the ON state are listed. As soon as an alarm returns to normal (OFF), it disappears from this screen.
 
-![](../../../monitoring/alarms-1.png)
+![](../../../1-3-13/monitoring/alarms-1.png)
 
 ### 2. Historical mode (state transitions)
 
@@ -41,7 +41,7 @@ This mode queries the controller's database to retrace the history of state chan
 
 - Click the refresh button (🔄) to update the list for the chosen period.
 
-![](../../../monitoring/alarms-2.png)
+![](../../../1-3-13/monitoring/alarms-2.png)
 
 ## Filtering and searching
 
@@ -69,7 +69,7 @@ Clicking it opens an analysis window that computes the variations over the 30 mi
 
 3.  **State chart**: a step chart just below shows the exact moment the alarm switched to ON, letting you connect the behaviour of the measurements to the failure visually.
 
-![](../../../monitoring/alarms-3.png)
+![](../../../1-3-13/monitoring/alarms-3.png)
 
 ## Guest access
 

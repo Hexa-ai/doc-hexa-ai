@@ -1,6 +1,6 @@
 ---
 title: "Sortie Sparkplug B"
-description: "Publier les variables du HAI-P200-4G en Sparkplug B 3.0 vers un broker MQTT, pour Ignition et les plateformes compatibles : réglages et écritures."
+description: "Publier les variables du HAI-P200-4G en Sparkplug B 3.0 vers un broker MQTT, pour Ignition et les plateformes compatibles : réglages, rattrapage et écritures."
 sidebar:
   order: 3
 ---
@@ -30,9 +30,19 @@ Une variable dont le nom contient des points apparaît en dossiers : `Pompe1.Deb
 
 Quand un équipement ne répond plus depuis 3 secondes, le boîtier publie sa mort (DDEATH) ; à son retour, une nouvelle naissance (DBIRTH). Si le boîtier lui-même disparaît du broker, le broker publie sa mort (NDEATH).
 
-:::note
-Sparkplug B n'a pas de rattrapage après coupure : les valeurs partent en direct seulement. Si vous avez besoin de récupérer les données d'une coupure réseau, utilisez la [sortie MQTT JSON](/integration/mqtt-json/).
-:::
+## Rattrapage après coupure
+
+Le boîtier continue d'enregistrer ses variables dans son historique pendant une coupure. Après une coupure du broker ou du réseau, ou au retour de l'hôte primaire si **Primary Host ID** est renseigné :
+
+1. le boîtier renaît (NBIRTH, puis DBIRTH) avec les valeurs actuelles ;
+2. le direct reprend aussitôt ;
+3. en arrière-plan, le boîtier renvoie les valeurs enregistrées pendant la coupure, dans l'ordre chronologique : des messages DDATA où chaque métrique porte `is_historical = true` et sa date d'origine.
+
+Seules les variables envoyées par Sparkplug B **et** historisées (réglage **History** différent de **Off**) sont rattrapées : la colonne **After an outage** les indique **buffered**. Le débit et la profondeur du rattrapage se règlent avec **Catch-up rate (samples/s, 0 = no limit)** et **Catch-up depth (days, 0 = no catch-up)**, comme pour MQTT JSON (voir [Store & Forward](/integration/store-and-forward/)). Le rattrapage est inactif si l'historique du boîtier est arrêté ou si la profondeur vaut `0`.
+
+Le boîtier ne considère une valeur comme livrée qu'après l'accusé de réception du broker : une coupure pendant le rattrapage reprend au même point. Au premier démarrage du connecteur, rien d'antérieur n'est renvoyé.
+
+<!-- À VÉRIFIER : rangement des valeurs is_historical côté Ignition — le rattrapage n'a été testé qu'avec un faux hôte, pas avec un vrai Ignition -->
 
 ## Régler l'identité du nœud
 
@@ -42,11 +52,11 @@ Dans **Servers > Sparkplug B**, sous la connexion au broker :
 
 **2\. Edge Node ID** — nom du boîtier dans Sparkplug. Vide = le nom réseau (hostname) du boîtier. Donnez un nom différent à chaque boîtier d'un même groupe.
 
-**3\. Primary Host ID** — facultatif. Si vous le renseignez, le boîtier attend que l'application hôte de ce nom (par exemple Ignition) annonce qu'elle est en ligne avant de publier, et il ferme sa session quand elle passe hors ligne.
+**3\. Primary Host ID** — facultatif. Si vous le renseignez, le boîtier attend que l'application hôte de ce nom (par exemple Ignition) annonce qu'elle est en ligne avant de publier, et il ferme sa session quand elle passe hors ligne. Pendant ce temps, il continue d'enregistrer : il rattrape les valeurs au retour de l'hôte.
 
 Les caractères `+`, `#` et `/` ne sont pas acceptés dans ces champs. **Client ID** vide = `hai-sparkplug-<nom réseau du boîtier>`.
 
-Les messages de données partent en QoS 0, comme le demande la norme. Les messages de mort du nœud partent en QoS 1.
+Quand le rattrapage est actif, les messages de données (DDATA) partent en QoS 1, pour que le boîtier sache ce que le broker a reçu ; sinon, en QoS 0. Les messages de naissance partent en QoS 0, les messages de mort du nœud en QoS 1.
 
 ## Configurer la plateforme réceptrice
 
@@ -79,7 +89,6 @@ Le HAI-P200-4G n'est pas un équipement de sécurité des personnes ou des machi
 
 ## Limites
 
-- Pas de rattrapage après coupure (voir plus haut).
 - Pas de métriques de type Template ou DataSet ; la seule propriété publiée est l'unité (`engUnit`).
 - La commande `Node Control/Next Server` reconnecte le boîtier au même broker : il n'y a pas de broker de secours.
 - MQTT 3.1.1 uniquement.
@@ -89,6 +98,8 @@ Le HAI-P200-4G n'est pas un équipement de sécurité des personnes ou des machi
 **Le boîtier n'apparaît pas dans la plateforme.** Vérifiez que le connecteur indique **Connected**, que des variables sont cochées **Sent**, et que la plateforme est abonnée au bon **Group ID**.
 
 **Le boîtier est connecté mais ne publie rien.** Si **Primary Host ID** est renseigné, le boîtier attend que cet hôte soit en ligne. Vérifiez que l'identifiant est identique des deux côtés, ou videz le champ.
+
+**Des valeurs anciennes arrivent après une coupure.** C'est le rattrapage : elles sont marquées `is_historical` et portent leur date d'origine.
 
 **Un équipement apparaît mort (DDEATH).** Le boîtier ne le lit plus : vérifiez sa liaison dans l'onglet **Variables** du configurateur.
 

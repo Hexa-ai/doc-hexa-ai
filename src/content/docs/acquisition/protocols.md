@@ -1,6 +1,6 @@
 ---
 title: "Protocoles supportés"
-description: "Les protocoles industriels que le Data-Plug du HAI-P200-4G sait lire et écrire : Modbus, S7, OPC UA, BACnet, NMEA 0183, et les sorties disponibles."
+description: "Les protocoles industriels que le Data-Plug du HAI-P200-4G sait lire et écrire : Modbus, S7, OPC UA et BACnet, et les sorties disponibles."
 sidebar:
   order: 2
 ---
@@ -16,7 +16,6 @@ Le Data-Plug lit vos équipements directement, sans passerelle intermédiaire, e
 | Siemens S7 | Production | Ethernet, S7comm sur ISO-on-TCP | Blocs de données, mémentos, entrées, sorties | Oui |
 | OPC UA | Production | Ethernet, client OPC UA | Nœuds, avec parcours du serveur (**Browse**) et abonnements | Selon les droits du nœud sur le serveur |
 | BACnet/IP et BACnet/SC | Bêta | Ethernet | Objets analogiques, binaires, multi-états, avec recherche des équipements | Oui |
-| NMEA 0183 | Bêta | Port série, UDP ou client TCP | Trames GPS, cap, vitesse… | Non : NMEA 0183 ne s'écrit pas |
 
 En plus des équipements de terrain, un équipement **Internal** porte des variables mémoire et des variables calculées, qui vivent dans le boîtier. Node-RED, la logique et le portail peuvent les écrire.
 
@@ -53,4 +52,4 @@ Le détail est dans [Data-Plug](/acquisition/data-plug/).
 
 ## Constructeurs raccordés
 
-Le boîtier ne dépend d'aucun constructeur : tout équipement qui parle Modbus, S7, OPC UA, BACnet ou NMEA 0183 peut être raccordé. Parmi les marques déjà raccordées : Siemens, Schneider Electric, Wago, Beckhoff, Rockwell / Allen-Bradley, Omron, Mitsubishi, ABB, Phoenix Contact, Delta, Johnson Controls, Isma Controlli et les automates CODESYS.
+Le boîtier ne dépend d'aucun constructeur : tout équipement qui parle Modbus, S7, OPC UA ou BACnet peut être raccordé. Parmi les marques déjà raccordées : Siemens, Schneider Electric, Wago, Beckhoff, Rockwell / Allen-Bradley, Omron, Mitsubishi, ABB, Phoenix Contact, Delta, Johnson Controls, Isma Controlli et les automates CODESYS.

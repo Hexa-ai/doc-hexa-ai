@@ -17,7 +17,7 @@ Le HAI-P200-4G enregistre ses données sur place (Store), puis les transmet vers
 
 **Store.** Le stockage local est l'historique du Data-Plug : chaque variable dont le réglage **History** n'est pas **Off** est enregistrée sur le boîtier. Voir [Historisation des données](/acquisition/history/).
 
-**Forward.** Un connecteur de sortie publie les variables choisies vers un broker MQTT. Tant que le broker répond, les valeurs partent en direct. Après une coupure, le connecteur MQTT JSON relit l'historique du boîtier et renvoie les valeurs manquées, dans l'ordre.
+**Forward.** Un connecteur de sortie publie les variables choisies vers un broker MQTT. Tant que le broker répond, les valeurs partent en direct. Après une coupure, le connecteur relit l'historique du boîtier et renvoie les valeurs manquées, dans l'ordre.
 
 L'envoi vers le portail myHexa suit son propre chemin, réglé par la case **Send history to myHexa** de chaque variable. Il ne dépend pas du connecteur de sortie.
 
@@ -25,8 +25,8 @@ L'envoi vers le portail myHexa suit son propre chemin, réglé par la case **Sen
 
 | Connecteur | Pour quoi | Rattrapage après coupure |
 |---|---|---|
-| [MQTT JSON](/integration/mqtt-json/) | Un message JSON lisible par variable, ou un message groupé : Node-RED, base de données, application maison | Oui |
-| [Sparkplug B](/integration/sparkplug-b/) | La norme Sparkplug B 3.0 : Ignition et les plateformes compatibles | Non : direct seulement |
+| [MQTT JSON](/integration/mqtt-json/) | Un message JSON lisible par variable, ou un message groupé : Node-RED, base de données, application maison | Oui, valeurs marquées `"replay": true` |
+| [Sparkplug B](/integration/sparkplug-b/) | La norme Sparkplug B 3.0 : Ignition et les plateformes compatibles | Oui, métriques marquées `is_historical` |
 
 Un seul connecteur fonctionne à la fois. Activer l'un désactive l'autre à l'enregistrement.
 
@@ -39,7 +39,7 @@ Un seul connecteur fonctionne à la fois. Activer l'un désactive l'autre à l'e
 5. Choisissez les variables à envoyer.
 6. Cliquez sur **Save** dans la fenêtre.
 
-![Onglet MQTT JSON de la fenêtre Servers : case d'activation, connexion au broker avec Host, Port et Use TLS, puis tableau des variables envoyées](./store-and-forward-1.png)
+![Onglet MQTT JSON de la fenêtre Servers : connexion au broker avec Host, Port, identifiants, Use TLS, préfixe de topic et QoS, puis tableau des variables envoyées avec la colonne After an outage](./store-and-forward-1.png)
 
 ### Connexion au broker
 
@@ -53,7 +53,7 @@ Un seul connecteur fonctionne à la fois. Activer l'un désactive l'autre à l'e
 
 **5\. Use TLS** — chiffre la connexion (voir [Sécuriser la connexion](#sécuriser-la-connexion-tls)). Cocher ou décocher la case fait passer le port de `1883` à `8883`, et inversement, seulement s'il vaut l'autre port standard.
 
-L'état de la connexion s'affiche en haut du bloc : **Connected**, **Not connected**, **Enabled, not started yet** ou **Disabled**, avec le nombre de valeurs envoyées et en attente (**Samples sent: n · backlog: n**).
+L'état de la connexion s'affiche en haut du bloc : **Connected**, **Not connected**, **Enabled, not started yet** ou **Disabled**, avec le nombre de valeurs envoyées (**Samples sent: n**).
 
 ### Variables envoyées
 
@@ -72,12 +72,14 @@ Pour qu'une variable soit rattrapée après une coupure, son réglage **History*
 
 ## Rattraper les données après une coupure
 
-Le rattrapage concerne le connecteur MQTT JSON. À la reconnexion :
+Les deux connecteurs rattrapent les données. À la reconnexion :
 
 1. les valeurs actuelles de toutes les variables partent d'abord ;
 2. puis le boîtier renvoie en arrière-plan les valeurs enregistrées pendant la coupure, dans l'ordre chronologique, sans retarder le direct.
 
-Les valeurs rejouées portent le marqueur `"replay": true` et ne remplacent jamais la valeur retenue (**retain**) sur le broker. Le boîtier ne considère une valeur comme livrée qu'après l'accusé de réception du broker : une coupure de courant pendant le rattrapage reprend au même point. Au pire, un lot de valeurs est envoyé deux fois.
+En MQTT JSON, les valeurs rejouées portent le marqueur `"replay": true` et ne remplacent jamais la valeur retenue (**retain**) sur le broker. En Sparkplug B, elles partent dans des messages DDATA où chaque métrique porte `is_historical = true` et sa date d'origine (voir [Sparkplug B](/integration/sparkplug-b/)).
+
+Le boîtier ne considère une valeur comme livrée qu'après l'accusé de réception du broker : une coupure de courant pendant le rattrapage reprend au même point. En MQTT JSON, au pire, un lot de valeurs est envoyé deux fois.
 
 Deux réglages, sous le tableau des variables :
 
@@ -85,13 +87,13 @@ Deux réglages, sous le tableau des variables :
 
 **2\. Catch-up depth (days, 0 = no catch-up)** — ancienneté maximale rattrapée, par défaut `7` jours. Les données plus anciennes sont ignorées. `0` désactive le rattrapage.
 
+Sous ces réglages, une ligne indique l'état du rattrapage du connecteur actif : **Catch-up in progress: n sample(s) replayed since start** pendant le rattrapage, **Catch-up up to date: n sample(s) replayed since start** une fois terminé, ou **Catch-up inactive (historian stopped or depth 0): live only** si le rattrapage est désactivé.
+
 En direct, une variable part à chaque changement de valeur.
 
 :::note
 Au premier branchement d'un broker, rien d'antérieur n'est envoyé : le suivi commence à ce moment-là. Le boîtier n'envoie pas des semaines d'historique à un nouveau broker.
 :::
-
-Sparkplug B n'a pas de rattrapage : ses variables partent en direct seulement, même si l'écran indique **buffered** et propose les réglages de rattrapage.
 
 ## Sécuriser la connexion (TLS)
 
@@ -141,6 +143,8 @@ Les autres erreurs (broker injoignable, port fermé, TLS coché sur un port en c
 
 Tant que la connexion échoue, le boîtier refait le diagnostic au plus toutes les 30 secondes.
 
-**Le compteur « backlog » ne descend pas.** Le broker ne répond pas, ou le débit de rattrapage est trop bas pour le volume à renvoyer : augmentez **Catch-up rate**.
+**Le rattrapage n'avance pas.** Le nombre de **Catch-up in progress** ne progresse plus : le broker ne répond pas, ou le débit de rattrapage est trop bas pour le volume à renvoyer. Augmentez **Catch-up rate**.
+
+**« Catch-up inactive (historian stopped or depth 0): live only ».** L'historique du boîtier est arrêté, ou **Catch-up depth** vaut `0` : le connecteur n'envoie que le direct.
 
 **Une variable n'est pas rattrapée après une coupure.** Sa colonne **After an outage** indique **live only** : activez son réglage **History**.

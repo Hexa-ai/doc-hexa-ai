@@ -29,7 +29,7 @@ Ce mode vous permet de visualiser instantanément les alarmes **actuellement act
 
 - Seules les alarmes à l'état ON y sont listées. Dès qu'une alarme repasse à l'état normal (OFF), elle disparaît de cet écran.
 
-![](../../monitoring/alarms-1.png)
+![](./alarms-1.png)
 
 ### 2. Le mode Historical (Historique des transitions)
 
@@ -41,7 +41,7 @@ Ce mode interroge la base de données du contrôleur pour retracer l'historique 
 
 - Cliquez sur le bouton de rafraîchissement (🔄) pour actualiser la liste selon la période choisie.
 
-![](../../monitoring/alarms-2.png)
+![](./alarms-2.png)
 
 ## Filtrage et Recherche
 
@@ -69,7 +69,7 @@ En cliquant dessus, une fenêtre d'analyse s'ouvre, calculant les variations des
 
 3.  **Graphique d'état** : Un graphique en escalier situé juste en dessous montre le moment exact où l'alarme a basculé à ON, vous permettant de faire le lien visuel entre le comportement des mesures et la panne.
 
-![](../../monitoring/alarms-3.png)
+![](./alarms-3.png)
 
 ## Mode Invité (Guest Access)
 

@@ -67,7 +67,7 @@ Le Data-Plug publie les valeurs sur le broker local seulement si la publication 
 
 Même désactivée, la publication des alarmes continue (voir plus bas).
 
-![Panneau Engine du Data-Plug : bloc Publish values to the local MQTT broker avec l'interrupteur activé et le bouton Apply](./mqtt-api-1.png)
+![Fenêtre Acquisition engine du Data-Plug, bloc Publish values to the local MQTT broker avec l'interrupteur activé, l'intervalle minimal par variable et le bouton Apply](./mqtt-api-1.png)
 
 ### Topics des équipements
 

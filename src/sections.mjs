@@ -65,5 +65,5 @@ export const PORTAIL = {
 export const VERSIONS = {
   courante: { cle: 'courante', label: '≥ 1.3.14' },
   archive: { cle: '1.3.13', dossier: '1-3-13', label: '≤ 1.3.13' },
-  sections: ['acquisition', 'monitoring', 'integration'],
+  sections: ['getting-started', 'acquisition', 'monitoring', 'alerts', 'integration'],
 };

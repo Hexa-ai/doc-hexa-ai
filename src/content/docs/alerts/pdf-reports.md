@@ -1,70 +1,84 @@
 ---
 title: "Rapports PDF"
-description: "Consulter et gérer les rapports PDF générés : navigation par type, recherche, actions individuelles et groupées."
+description: "Retrouver sur le HAI-P200-4G les rapports PDF journaliers, hebdomadaires et de lots : filtre par type, ouverture, téléchargement et suppression."
 sidebar:
   order: 3
 ---
 
-Bienvenue dans ce guide de prise en main de la page **PDF Reports**. Ce module centralise l'ensemble des rapports générés automatiquement par votre système (quotidiens, hebdomadaires ou de fins de lots). Il vous permet de les visualiser directement depuis l'interface, de les télécharger ou de les gérer facilement.
+Le HAI-P200-4G garde une copie de chaque rapport PDF qu'il produit : rapports journaliers, rapports hebdomadaires et rapports de lots. La page **PDF Reports** les regroupe au même endroit. Vous les retrouvez sans passer par votre messagerie, et vous les ouvrez ou les téléchargez à tout moment.
 
 ## Prérequis
 
-- Le contrôleur HAI-P200-4G
+- Un HAI-P200-4G avec HAI-OS.
+- Les rapports voulus activés : rapports journaliers et hebdomadaires dans **Data & Monitoring > People & notifications**, rapports de lots par une installation de lots (voir [Gestion des lots](/monitoring/batches/)).
 
-- HAI-OS
+## Les trois types de rapports
 
-- Avoir activé la génération de rapports dans le menu **Notifications** (Daily, Weekly ou Batch).
+| Type | Produit | Réglé dans |
+|---|---|---|
+| **Daily report** | Chaque jour, à l'heure choisie. | **People & notifications > Report Settings > Daily Report** |
+| **Weekly report** | Chaque semaine, au jour et à l'heure choisis. | **People & notifications > Report Settings > Weekly Report** |
+| **Batch report** | À la clôture de chaque lot. | Onglet **Batch** du Data-Plug |
 
-## Qu'est-ce que la page PDF Reports ?
+Les rapports journaliers et hebdomadaires contiennent les variables cochées dans la colonne **Rep.** du tableau des variables du Data-Plug, 10 au plus (voir [Configurer l'acquisition](/acquisition/configuration/)).
 
-La page PDF Reports est l'archive centralisée de votre contrôleur. Plutôt que de chercher vos rapports uniquement dans votre boîte mail, HAI-OS sauvegarde localement une copie PDF de chaque rapport généré. Vous pouvez ainsi les retrouver, les lire sur l'écran de la machine, et les exporter à tout moment.
+## Régler les rapports journaliers et hebdomadaires
 
-## Naviguer entre les types de rapports
+Dans **Data & Monitoring > People & notifications**, section **Report Settings**, chaque rapport a ses propres réglages :
 
-En haut de la page, un panneau de configuration vous permet de basculer instantanément entre les différentes catégories de rapports disponibles sur votre machine :
+**1\. Enabled** — active le rapport. Il est envoyé par e-mail aux destinataires de la page.
 
-- **Daily (Quotidien)** : Les rapports générés chaque jour.
+**2\. Send Day** — rapport hebdomadaire seulement : le jour d'envoi.
 
-- **Weekly (Hebdomadaire)** : Les bilans de la semaine.
+**3\. Send Time (HH:MM)** — l'heure d'envoi, à l'heure locale du boîtier.
 
-- **Batch (Lot)** : Les rapports spécifiques générés à la fin de chaque cycle de production (liés à la page _Batches_).
+**4\. Attach CSV export** — joint un fichier CSV des variables du rapport.
 
-:::tip
-Si une catégorie n'a encore généré aucun rapport, son bouton n'apparaîtra pas
-:::
+**5\. Delete old reports** et **Retention (days)** — supprime du boîtier les rapports plus anciens que ce nombre de jours.
 
-![](./pdf-reports-1.png)
+Les boutons **Send Test Daily Report** et **Send Test Weekly Report** produisent et envoient tout de suite un rapport d'essai. Il apparaît dans la page **PDF Reports** avec la mention **test**.
 
-## Recherche et Filtrage
+## Consulter les rapports
 
-Pour retrouver rapidement un document spécifique parmi vos archives, deux outils de recherche s'offrent à vous :
+Ouvrez **Data & Monitoring > PDF Reports**. Les rapports sont listés du plus récent au plus ancien.
 
-- **Open by date (Ouvrir par date)** : Sélectionnez une date précise dans le calendrier et cliquez sur **Open**. Si un seul rapport correspond à cette journée, il s'ouvrira immédiatement à l'écran. S'il y en a plusieurs, le tableau sera filtré pour vous les montrer.
+Voici la page **PDF Reports** filtrée sur les lots.
 
-- **Search by period (Rechercher par période)** : Définissez une date de début (_Start_) et une date de fin (_End_), puis cliquez sur **Search** pour afficher tous les rapports générés dans cet intervalle de temps.
+![Page PDF Reports de HAI-OS : filtre All, Daily, Weekly, Batches réglé sur Batches, tableau des rapports de lots avec numéro, nom, début, fin, durée, état et boutons d'action](./pdf-reports-1.png)
 
-## Consultation et Actions individuelles
+1. Choisissez le type : **All**, **Daily**, **Weekly** ou **Batches**.
+2. Repérez le rapport dans le tableau. Les colonnes dépendent du type :
+   - rapports journaliers et hebdomadaires : **Type** et **Period** ;
+   - rapports de lots : **No.**, **Name** (avec l'installation), **Start**, **End**, **Duration** et **Status**.
+3. Utilisez les boutons de la colonne **Actions** :
+   - **Open** : ouvre le PDF dans un nouvel onglet (rapports journaliers et hebdomadaires) ;
+   - **Download PDF** : télécharge le PDF ;
+   - **Open in Data Explorer** : ouvre le lot dans le mode **Batch** du Data-Explorer (rapports de lots).
 
-Dans le tableau des résultats (_Reports_), chaque ligne représente un fichier. En cliquant sur une ligne, vous pouvez interagir avec le document :
+**Refresh** relit la liste.
 
-- **Visualisation intégrée** : Cliquez n'importe où sur la ligne du rapport pour ouvrir une fenêtre superposée contenant le lecteur PDF. Vous pouvez lire le document sans quitter l'interface, ou cliquer sur l'icône en haut à droite (↗️) pour l'ouvrir dans un nouvel onglet.
+Un lot en cours n'apparaît pas : son rapport est produit à la clôture. La colonne **Status** d'un rapport de lot vaut **Ready**, **In progress** (rapport en cours de production) ou **Error**.
 
-- **Bouton Télécharger (⬇️)** : Situé à droite de la ligne, il permet de télécharger le fichier PDF directement sur votre ordinateur ou tablette.
+Les rapports de lots produits par l'ancien Data-Plug restent listés avec la mention **old format**.
 
-- **Bouton Supprimer (🗑️)** : Permet d'effacer définitivement le rapport de la mémoire du contrôleur.
+## Supprimer un rapport
 
-## Actions groupées (Bulk actions)
+Cliquez sur **Delete** dans la colonne **Actions**, puis confirmez. Le PDF est effacé du boîtier.
 
-Si vous souhaitez exporter ou nettoyer plusieurs rapports d'un seul coup, utilisez les cases à cocher situées à gauche de chaque ligne (ou la case **Select all** pour tout sélectionner). Une fois votre sélection faite, une barre d'actions apparaît :
+Seuls les rapports journaliers, hebdomadaires et les rapports de lots de l'ancien format se suppriment ici. Un rapport de lot fait partie du dossier signé du lot : il ne se supprime pas depuis cette page.
 
-- **Download selected** : Télécharge automatiquement tous les rapports sélectionnés regroupés dans un seul dossier compressé (reports.zip).
+## Accès invité
 
-- **Delete selected** : Supprime l'ensemble des rapports cochés en une seule action (après confirmation).
+La page **PDF Reports** peut être ouverte aux invités (voir [Accès invité](/network/guest-access/)). Dans **Security > Password Manager**, sous la case de la page, cochez les types que les invités peuvent voir : **Daily reports**, **Weekly reports**, **Batch reports**.
 
-![](./pdf-reports-2.png)
+Un invité voit la mention **Guest mode: read only.** Il ouvre et télécharge les rapports, mais ne peut pas les supprimer.
 
-## Mode Invité (Guest Access)
+## Dépannage
 
-La page PDF Reports est entièrement compatible avec le mode d'accès libre. Si l'accès invité est activé (via _Security > Password Manager_), un opérateur non authentifié pourra consulter l'archive des rapports et les télécharger. **Sécurité** : En mode invité, tous les boutons de suppression (individuels ou groupés) sont strictement masqués et désactivés pour protéger vos archives.
+**Le filtre Batches n'apparaît pas.** Le filtre n'affiche que les types ouverts. Pour un invité, vérifiez que **Batch reports** est coché.
 
-![](./pdf-reports-3.png)
+**« Data-Plug engine unavailable: batch reports are not listed. »** Le moteur du Data-Plug est arrêté : seuls les rapports journaliers et hebdomadaires sont listés. Vérifiez le bouton **Engine** de la page Data-Plug.
+
+**Un rapport de lot reste « In progress » ou passe en « Error ».** Le rapport du lot n'a pas pu être produit. Ouvrez le lot avec **Open in Data Explorer** pour consulter ses données.
+
+**Un ancien rapport a disparu.** Vérifiez la **Retention (days)** du type de rapport : les rapports plus anciens sont effacés automatiquement.

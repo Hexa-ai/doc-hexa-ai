@@ -537,6 +537,10 @@ html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/acq
 html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/integration/']),
 html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/integration/']),
 html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/monitoring/']),
-html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/monitoring/']) {
+html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/monitoring/']),
+html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/alerts/']),
+html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/alerts/']),
+html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/getting-started/']),
+html[data-hai-version='1.3.13'] ul.top-level > li:has(> details a[href^='/en/getting-started/']) {
   display: none;
 }
